@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="images/favicon-website.png">
+<link rel="icon" type="image/png" href="images/aera-favicon-new.png">
 <title>Admin | AERA Orders</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -499,6 +499,8 @@ button:focus:not(:focus-visible){outline:none}
     <button class="admin-tab" data-tab="blogs">Blogs</button>
     <button class="admin-tab" data-tab="resellers">Resellers</button>
     <button class="admin-tab" data-tab="newsletter">Newsletter</button>
+    <button class="admin-tab" data-tab="discounts">Discounts</button>
+    <button class="admin-tab" data-tab="about">About Page</button>
   </nav>
 
   <main class="main">
@@ -746,6 +748,10 @@ button:focus:not(:focus-visible){outline:none}
               <div class="fld"><label>Badge text</label><input id="c_slide2_badge" type="text"></div>
               <div class="fld"><label>Headline</label><input id="c_slide2_title" type="text"></div>
               <div class="fld"><label>Subtext</label><textarea id="c_slide2_sub" rows="2"></textarea></div>
+              <div class="fld"><label>Button 1 text</label><input id="c_slide2_btn1" type="text" placeholder="e.g. Discover Second Skin"></div>
+              <div class="fld"><label>Button 1 link</label><input id="c_slide2_btn1_link" type="text" placeholder="e.g. shop.html#serum"></div>
+              <div class="fld"><label>Button 2 text <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="c_slide2_btn2" type="text" placeholder="e.g. View all products"></div>
+              <div class="fld"><label>Button 2 link</label><input id="c_slide2_btn2_link" type="text" placeholder="e.g. shop.html"></div>
             </div>
           </div>
           <!-- Slide 3 -->
@@ -755,6 +761,10 @@ button:focus:not(:focus-visible){outline:none}
               <div class="fld"><label>Badge text</label><input id="c_slide3_badge" type="text"></div>
               <div class="fld"><label>Headline</label><input id="c_slide3_title" type="text"></div>
               <div class="fld"><label>Subtext</label><textarea id="c_slide3_sub" rows="2"></textarea></div>
+              <div class="fld"><label>Button 1 text</label><input id="c_slide3_btn1" type="text" placeholder="e.g. Explore AERA Circle"></div>
+              <div class="fld"><label>Button 1 link</label><input id="c_slide3_btn1_link" type="text" placeholder="e.g. circle.html"></div>
+              <div class="fld"><label>Button 2 text <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="c_slide3_btn2" type="text" placeholder="e.g. Discover the collection"></div>
+              <div class="fld"><label>Button 2 link</label><input id="c_slide3_btn2_link" type="text" placeholder="e.g. shop.html"></div>
             </div>
           </div>
         </div>
@@ -777,12 +787,16 @@ button:focus:not(:focus-visible){outline:none}
       <div class="tbl-wrap" style="margin-top:1.25rem;padding:1.5rem">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
           <h3 style="font-family:var(--head);font-size:1rem;margin:0">Category Cards</h3>
-          <button type="button" class="btn sm ghost reset-sec-btn" data-section="category_cards">Reset</button>
+          <div style="display:flex;gap:.5rem">
+            <button type="button" class="btn sm ghost reset-sec-btn" data-section="category_cards">Reset</button>
+            <button type="button" class="btn sm" id="addCatCardBtn">+ Add Card</button>
+          </div>
         </div>
-        <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">Note: Card titles are fixed and cannot be changed as they are linked to product categories.</p>
-        <div style="display:grid;gap:1.5rem">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">Edit title, tag, description, image, and link for each card. Add more cards for new product categories.</p>
+        <div id="catCardsList" style="display:grid;gap:1.5rem">
           <!-- Card 1 -->
-          <div>
+          <div data-cat-card="1">
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Card 1</p>
             <div style="display:grid;gap:.75rem">
               <div class="fld">
                 <label>Image</label>
@@ -792,13 +806,16 @@ button:focus:not(:focus-visible){outline:none}
                 </div>
                 <input id="c_cat1_img" type="hidden">
               </div>
-              <div class="fld"><label>Tag (small label)</label><input id="c_cat1_tag" type="text" placeholder="e.g. Fragrance"></div>
-              <div class="fld"><label>Title (Fixed)</label><input id="c_cat1_title" type="text" value="Hair & Body Mists" readonly style="background:var(--cream);cursor:not-allowed;opacity:.7"></div>
-              <div class="fld"><label>Meta (description)</label><input id="c_cat1_meta" type="text" placeholder="e.g. 5 scents · 110mL"></div>
+              <div class="fld"><label>Tag <span style="color:var(--muted);font-weight:400">(small label above title)</span></label><input id="c_cat1_tag" type="text" placeholder="e.g. Fragrance"></div>
+              <div class="fld"><label>Title</label><input id="c_cat1_title" type="text" placeholder="e.g. Hair &amp; Body Mists"></div>
+              <div class="fld"><label>Meta <span style="color:var(--muted);font-weight:400">(description below title)</span></label><input id="c_cat1_meta" type="text" placeholder="e.g. 5 scents · 110mL"></div>
+              <div class="fld"><label>Link <span style="color:var(--muted);font-weight:400">(where card clicks to)</span></label><input id="c_cat1_link" type="text" placeholder="e.g. shop.html#mist"></div>
+              <div class="fld"><label>Filter category slug <span style="color:var(--muted);font-weight:400">(matches product category)</span></label><input id="c_cat1_cat" type="text" placeholder="e.g. mist"></div>
             </div>
           </div>
           <!-- Card 2 -->
-          <div style="border-top:1px solid var(--line);padding-top:1.25rem">
+          <div data-cat-card="2" style="border-top:1px solid var(--line);padding-top:1.25rem">
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Card 2</p>
             <div style="display:grid;gap:.75rem">
               <div class="fld">
                 <label>Image</label>
@@ -809,12 +826,15 @@ button:focus:not(:focus-visible){outline:none}
                 <input id="c_cat2_img" type="hidden">
               </div>
               <div class="fld"><label>Tag</label><input id="c_cat2_tag" type="text" placeholder="e.g. Skincare"></div>
-              <div class="fld"><label>Title (Fixed)</label><input id="c_cat2_title" type="text" value="Soaps" readonly style="background:var(--cream);cursor:not-allowed;opacity:.7"></div>
+              <div class="fld"><label>Title</label><input id="c_cat2_title" type="text" placeholder="e.g. Soaps"></div>
               <div class="fld"><label>Meta</label><input id="c_cat2_meta" type="text" placeholder="e.g. 2 soaps · 90g"></div>
+              <div class="fld"><label>Link</label><input id="c_cat2_link" type="text" placeholder="e.g. shop.html#soap"></div>
+              <div class="fld"><label>Filter category slug</label><input id="c_cat2_cat" type="text" placeholder="e.g. soap"></div>
             </div>
           </div>
           <!-- Card 3 -->
-          <div style="border-top:1px solid var(--line);padding-top:1.25rem">
+          <div data-cat-card="3" style="border-top:1px solid var(--line);padding-top:1.25rem">
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Card 3</p>
             <div style="display:grid;gap:.75rem">
               <div class="fld">
                 <label>Image</label>
@@ -825,8 +845,10 @@ button:focus:not(:focus-visible){outline:none}
                 <input id="c_cat3_img" type="hidden">
               </div>
               <div class="fld"><label>Tag</label><input id="c_cat3_tag" type="text" placeholder="e.g. Body Care"></div>
-              <div class="fld"><label>Title (Fixed)</label><input id="c_cat3_title" type="text" value="Body Serum" readonly style="background:var(--cream);cursor:not-allowed;opacity:.7"></div>
+              <div class="fld"><label>Title</label><input id="c_cat3_title" type="text" placeholder="e.g. Body Serum"></div>
               <div class="fld"><label>Meta</label><input id="c_cat3_meta" type="text" placeholder="e.g. Second Skin · 100mL"></div>
+              <div class="fld"><label>Link</label><input id="c_cat3_link" type="text" placeholder="e.g. shop.html#serum"></div>
+              <div class="fld"><label>Filter category slug</label><input id="c_cat3_cat" type="text" placeholder="e.g. serum"></div>
             </div>
           </div>
         </div>
@@ -1037,11 +1059,11 @@ button:focus:not(:focus-visible){outline:none}
       </div>
 
       <div class="toolbar"><h2 style="margin:0;font-family:var(--head)">Active Resellers</h2><div style="flex:1"></div><button class="btn sm" id="newResellerBtn">Add reseller</button></div>
-      <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Business</th><th>Contact</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody id="resellerTbody">
-        <tr class="skeleton-row"><td><span class="skeleton-box" style="width:70%;height:14px"></span></td><td><span class="skeleton-box" style="width:55%;height:14px"></span></td><td><span class="skeleton-box" style="width:50%;height:14px"></span></td><td><span class="skeleton-box" style="width:40%;height:14px"></span></td><td><span class="skeleton-box" style="width:60px;height:20px;border-radius:999px"></span></td><td><span class="skeleton-box" style="width:80px;height:24px;border-radius:6px"></span></td></tr>
-        <tr class="skeleton-row"><td><span class="skeleton-box" style="width:70%;height:14px"></span></td><td><span class="skeleton-box" style="width:55%;height:14px"></span></td><td><span class="skeleton-box" style="width:50%;height:14px"></span></td><td><span class="skeleton-box" style="width:40%;height:14px"></span></td><td><span class="skeleton-box" style="width:60px;height:20px;border-radius:999px"></span></td><td><span class="skeleton-box" style="width:80px;height:24px;border-radius:6px"></span></td></tr>
+      <div class="tbl-wrap"><table><thead><tr><th>Name</th><th>Business</th><th>Contact</th><th>Tier</th><th>Monthly (Spent/Quota)</th><th>Reseller Code</th><th>Remaining</th><th>Status</th><th>Actions</th></tr></thead><tbody id="resellerTbody">
+        <tr class="skeleton-row"><td><span class="skeleton-box" style="width:70%;height:14px"></span></td><td><span class="skeleton-box" style="width:55%;height:14px"></span></td><td><span class="skeleton-box" style="width:50%;height:14px"></span></td><td><span class="skeleton-box" style="width:40%;height:14px"></span></td><td><span class="skeleton-box" style="width:60%;height:14px"></span></td><td><span class="skeleton-box" style="width:70%;height:14px"></span></td><td><span class="skeleton-box" style="width:40%;height:14px"></span></td><td><span class="skeleton-box" style="width:60px;height:20px;border-radius:999px"></span></td><td><span class="skeleton-box" style="width:80px;height:24px;border-radius:6px"></span></td></tr>
+        <tr class="skeleton-row"><td><span class="skeleton-box" style="width:70%;height:14px"></span></td><td><span class="skeleton-box" style="width:55%;height:14px"></span></td><td><span class="skeleton-box" style="width:50%;height:14px"></span></td><td><span class="skeleton-box" style="width:40%;height:14px"></span></td><td><span class="skeleton-box" style="width:60%;height:14px"></span></td><td><span class="skeleton-box" style="width:70%;height:14px"></span></td><td><span class="skeleton-box" style="width:40%;height:14px"></span></td><td><span class="skeleton-box" style="width:60px;height:20px;border-radius:999px"></span></td><td><span class="skeleton-box" style="width:80px;height:24px;border-radius:6px"></span></td></tr>
       </tbody></table></div>
-      <div id="resellerEditor" hidden class="tbl-wrap" style="margin-top:1.25rem;padding:1.5rem"><h3 id="resellerEditorTitle">Add reseller</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem"><div class="fld"><label>Full name</label><input id="rFullName"></div><div class="fld"><label>Business name</label><input id="rBusiness"></div><div class="fld"><label>Email</label><input id="rEmail" type="email"></div><div class="fld"><label>Contact number</label><input id="rContact"></div><div class="fld"><label>Address</label><input id="rAddress"></div><div class="fld"><label>Initial balance (&#8369;)</label><input id="rBalance" type="number" min="0" value="0"></div><div class="fld" id="rPasswordWrap"><label id="rPasswordLabel">Temporary password (12+ characters)</label><div style="position:relative;display:flex;align-items:center"><input id="rPassword" type="password" minlength="12" style="padding-right:2.5rem"><button type="button" id="rPasswordToggle" style="position:absolute;right:.6rem;border:0;background:none;cursor:pointer;color:var(--muted);font-size:.75rem;font-weight:600;padding:4px;line-height:1" title="Show/hide password">Show</button></div></div></div><label style="display:flex;align-items:center;gap:.5rem;margin-top:.75rem"><input id="rActive" type="checkbox" checked> Active account</label><p id="resellerMsg" class="form-msg"></p><button class="btn sm" id="saveResellerBtn">Save reseller</button><button class="btn sm ghost" id="cancelResellerBtn">Cancel</button>
+      <div id="resellerEditor" hidden class="tbl-wrap" style="margin-top:1.25rem;padding:1.5rem"><h3 id="resellerEditorTitle">Add reseller</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem"><div class="fld"><label>Full name</label><input id="rFullName"></div><div class="fld"><label>Business name</label><input id="rBusiness"></div><div class="fld"><label>Email</label><input id="rEmail" type="email"></div><div class="fld"><label>Contact number</label><input id="rContact"></div><div class="fld"><label>Address</label><input id="rAddress"></div><div class="fld"><label>Tier</label><select id="rTier" onchange="var q={tier1:6000,tier2:20000,tier3:30000};var b=$('rBalance');if(b&&!$('rBalance').dataset.edited){b.value=this.value?q[this.value]||0:0;}"><option value="">No tier assigned</option><option value="tier1">Tier 1 — AERA Member (15% / ₱6,000/mo)</option><option value="tier2">Tier 2 — AERA Partner (20% / ₱20,000/mo)</option><option value="tier3">Tier 3 — AERA Stockist (30% / ₱30,000/mo)</option></select></div><div class="fld"><label>Initial balance (&#8369;) <span style="color:var(--muted);font-weight:400">— auto-set from tier</span></label><input id="rBalance" type="number" min="0" value="0" oninput="this.dataset.edited='1'"></div><div class="fld" id="rPasswordWrap"><label id="rPasswordLabel">Temporary password (12+ characters)</label><div style="position:relative;display:flex;align-items:center"><input id="rPassword" type="password" minlength="12" style="padding-right:2.5rem"><button type="button" id="rPasswordToggle" style="position:absolute;right:.6rem;border:0;background:none;cursor:pointer;color:var(--muted);font-size:.75rem;font-weight:600;padding:4px;line-height:1" title="Show/hide password">Show</button></div></div></div><label style="display:flex;align-items:center;gap:.5rem;margin-top:.75rem"><input id="rActive" type="checkbox" checked> Active account</label><p id="resellerMsg" class="form-msg"></p><button class="btn sm" id="saveResellerBtn">Save reseller</button><button class="btn sm ghost" id="cancelResellerBtn">Cancel</button>
       <div id="rResetPwWrap" hidden style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--line)">
         <p style="margin:0 0 .75rem;font-size:.8125rem;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase">Reset Password</p>
         <div style="display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
@@ -1080,6 +1102,16 @@ button:focus:not(:focus-visible){outline:none}
             <p style="margin:0 0 1.25rem;color:var(--muted);font-size:.8125rem">Compose an announcement to be sent with AERA's signature luxury email design.</p>
             
             <div style="display:grid;gap:1rem">
+              <div class="fld">
+                <label>Send to <span style="color:var(--muted);font-weight:400">(segment)</span></label>
+                <select id="nlSegment">
+                  <option value="all">All subscribers</option>
+                  <option value="new_7days">New subscribers (last 7 days)</option>
+                  <option value="customers">Customers only (placed an order)</option>
+                  <option value="metro_manila">Metro Manila customers</option>
+                </select>
+                <small id="nlSegmentCount" style="color:var(--muted);font-size:.75rem;margin-top:.3rem;display:block">Select a segment to preview recipient count</small>
+              </div>
               <div class="fld">
                 <label>Subject line</label>
                 <input id="nlSubject" maxlength="180" placeholder="e.g. AERA Notes &mdash; Autumn Rituals & Member Drop">
@@ -1173,7 +1205,186 @@ button:focus:not(:focus-visible){outline:none}
       </div>
     </div>
 
+    <!-- ── DISCOUNT CODES TAB ── -->
+    <div class="tab-panel" id="panel-discounts">
+      <div class="toolbar" style="margin-bottom:1.25rem;justify-content:space-between">
+        <h2 style="font-family:var(--head);font-size:1.2rem;margin:0">Discount Codes</h2>
+        <button class="btn sm" id="addDiscountBtn">+ New Code</button>
+      </div>
+
+      <!-- New/Edit form -->
+      <div id="discountEditor" hidden style="background:#fff;border-radius:16px;border:1px solid var(--line);padding:1.5rem;margin-bottom:1.5rem">
+        <h3 style="font-family:var(--head);font-size:1rem;margin:0 0 1rem" id="discountEditorTitle">New Discount Code</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.85rem">
+          <div class="fld" style="grid-column:1/-1"><label>Code <em style="color:var(--danger)">*</em></label><input id="dc_code" type="text" placeholder="e.g. WELCOME10" style="text-transform:uppercase;letter-spacing:.06em" maxlength="40"></div>
+          <div class="fld"><label>Type</label>
+            <select id="dc_type">
+              <option value="percentage">Percentage (%)</option>
+              <option value="fixed">Fixed Amount (₱)</option>
+            </select>
+          </div>
+          <div class="fld"><label>Value <em style="color:var(--danger)">*</em></label><input id="dc_value" type="number" min="0" placeholder="e.g. 10"></div>
+          <div class="fld"><label>Minimum order (₱) <span style="color:var(--muted);font-weight:400">0 = no minimum</span></label><input id="dc_min_order" type="number" min="0" placeholder="0"></div>
+          <div class="fld"><label>Max uses <span style="color:var(--muted);font-weight:400">0 = unlimited</span></label><input id="dc_max_uses" type="number" min="0" placeholder="0"></div>
+          <div class="fld"><label>Expires at <span style="color:var(--muted);font-weight:400">(optional)</span></label><input id="dc_expires_at" type="datetime-local"></div>
+          <div class="fld"><label>Source</label>
+            <select id="dc_source">
+              <option value="newsletter">Newsletter welcome</option>
+              <option value="affiliate">Affiliate</option>
+              <option value="manual">Manual / other</option>
+            </select>
+          </div>
+          <div class="fld" style="grid-column:1/-1"><label>Description <span style="color:var(--muted);font-weight:400">(internal note)</span></label><input id="dc_description" type="text" maxlength="200" placeholder="e.g. 10% off for new newsletter subscribers"></div>
+          <div class="fld" style="grid-column:1/-1">
+            <label style="display:flex;align-items:center;gap:.5rem;text-transform:none;letter-spacing:0;font-weight:500">
+              <input type="checkbox" id="dc_once_per_email" style="width:16px;accent-color:var(--brown)">
+              One-time use per email (recommended for newsletter codes)
+            </label>
+          </div>
+          <div class="fld" style="grid-column:1/-1">
+            <label style="display:flex;align-items:center;gap:.5rem;text-transform:none;letter-spacing:0;font-weight:500">
+              <input type="checkbox" id="dc_is_active" checked style="width:16px;accent-color:var(--brown)">
+              Active (customers can use this code)
+            </label>
+          </div>
+        </div>
+        <p style="font-size:.78rem;color:var(--danger);margin:.5rem 0 0;min-height:1em" id="discountEditorErr"></p>
+        <div style="display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap">
+          <button class="btn" id="saveDiscountBtn">Save code</button>
+          <button class="btn ghost" id="cancelDiscountBtn">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="tbl-wrap">
+        <table>
+          <colgroup>
+            <col style="width:130px"><col style="width:60px"><col style="width:70px">
+            <col style="width:100px"><col style="width:80px"><col style="width:70px">
+            <col style="width:90px"><col style="width:80px"><col style="width:130px">
+          </colgroup>
+          <thead><tr>
+            <th>Code</th><th>Type</th><th>Value</th>
+            <th>Source</th><th>Used</th><th>Max uses</th>
+            <th>Expires</th><th>Status</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="discountTbody"><tr><td colspan="9"><div class="tbl-empty">Loading&hellip;</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── ABOUT PAGE TAB ── -->
+    <div class="tab-panel" id="panel-about">
+      <div class="toolbar" style="margin-bottom:1.25rem">
+        <div style="flex:1"></div>
+        <button class="btn sm" id="saveAboutBtn">Save all changes</button>
+      </div>
+
+      <!-- Header -->
+      <div class="tbl-wrap" style="margin-bottom:1.25rem;padding:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h3 style="font-family:var(--head);font-size:1rem;margin:0">Page Header</h3>
+        </div>
+        <div style="display:grid;gap:.75rem">
+          <div class="fld"><label>Label <span style="color:var(--muted);font-weight:400">(small text above headline)</span></label><input id="c_about_label" type="text" placeholder="e.g. About Us"></div>
+          <div class="fld"><label>Headline</label><input id="c_about_headline" type="text" placeholder="e.g. A little pleasure, every day."></div>
+          <div class="fld"><label>Intro text</label><textarea id="c_about_intro" rows="3" placeholder="e.g. AERA is a beauty and personal care brand..."></textarea></div>
+        </div>
+      </div>
+
+      <!-- Main Image -->
+      <div class="tbl-wrap" style="margin-bottom:1.25rem;padding:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h3 style="font-family:var(--head);font-size:1rem;margin:0">Main Image</h3>
+        </div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">The portrait-style photo on the About Us page.</p>
+        <div class="fld">
+          <label>Upload image</label>
+          <div style="display:flex;align-items:center;gap:.75rem">
+            <input id="c_about_pic_file" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:.8rem;flex:1">
+            <img id="c_about_pic_preview" src="" alt="" style="width:80px;height:107px;border-radius:8px;object-fit:cover;border:1px solid var(--line);display:none">
+          </div>
+          <input id="c_about_pic" type="hidden">
+        </div>
+      </div>
+
+      <!-- Content Blocks -->
+      <div class="tbl-wrap" style="margin-bottom:1.25rem;padding:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h3 style="font-family:var(--head);font-size:1rem;margin:0">Content Blocks</h3>
+        </div>
+        <div style="display:grid;gap:1.5rem">
+          <div>
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Block 1</p>
+            <div style="display:grid;gap:.75rem">
+              <div class="fld"><label>Title</label><input id="c_about_blk1_title" type="text" placeholder="e.g. Made for everyday moments"></div>
+              <div class="fld"><label>Text</label><textarea id="c_about_blk1_text" rows="3"></textarea></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:1.25rem">
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Block 2</p>
+            <div style="display:grid;gap:.75rem">
+              <div class="fld"><label>Title</label><input id="c_about_blk2_title" type="text" placeholder="e.g. Why AERA exists"></div>
+              <div class="fld"><label>Text</label><textarea id="c_about_blk2_text" rows="3"></textarea></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:1.25rem">
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Block 3</p>
+            <div style="display:grid;gap:.75rem">
+              <div class="fld"><label>Title</label><input id="c_about_blk3_title" type="text" placeholder="e.g. What Stay a little longer means"></div>
+              <div class="fld"><label>Text</label><textarea id="c_about_blk3_text" rows="3"></textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Values -->
+      <div class="tbl-wrap" style="padding:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <h3 style="font-family:var(--head);font-size:1rem;margin:0">Values Section</h3>
+        </div>
+        <div style="display:grid;gap:1.5rem">
+          <div>
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Value 1</p>
+            <div style="display:grid;gap:.75rem">
+              <div class="fld"><label>Title</label><input id="c_about_val1_title" type="text" placeholder="e.g. Thoughtful"></div>
+              <div class="fld"><label>Text</label><textarea id="c_about_val1_text" rows="2"></textarea></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:1.25rem">
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Value 2</p>
+            <div style="display:grid;gap:.75rem">
+              <div class="fld"><label>Title</label><input id="c_about_val2_title" type="text" placeholder="e.g. Playful"></div>
+              <div class="fld"><label>Text</label><textarea id="c_about_val2_text" rows="2"></textarea></div>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:1.25rem">
+            <p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Value 3</p>
+            <div style="display:grid;gap:.75rem">
+              <div class="fld"><label>Title</label><input id="c_about_val3_title" type="text" placeholder="e.g. Approachable"></div>
+              <div class="fld"><label>Text</label><textarea id="c_about_val3_text" rows="2"></textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
+
+<!-- ── DISCOUNT USAGE MODAL ── -->
+<div class="ov modal-ov" id="dcUsageOv" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" style="width:min(620px,100%)">
+    <div class="modal-h">
+      <h2 id="dcUsageTitle">Code Usage</h2>
+      <button class="modal-x" id="dcUsageClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-b" style="padding:0">
+      <div id="dcUsageContent" style="padding:1rem 1.75rem 1.5rem">
+        <div class="tbl-empty">Loading&hellip;</div>
+      </div>
+    </div>
+  </div>
+</div>
 </div>
 
 <!-- ── BLOG EDITOR ── -->
@@ -1207,12 +1418,15 @@ button:focus:not(:focus-visible){outline:none}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem">
         <div class="fld" style="grid-column:1/-1"><label>Product name <em style="color:var(--danger)">*</em></label><input id="pName" type="text" placeholder="e.g. No Fixed Plans"></div>
         <div class="fld"><label>Category <em style="color:var(--danger)">*</em></label>
-          <select id="pCat">
-            <option value="">Select category</option>
-            <option value="mist">Hair &amp; Body Mist</option>
-            <option value="soap">Soap</option>
-            <option value="serum">Body Serum</option>
-          </select>
+          <div style="display:flex;gap:.4rem">
+            <select id="pCat" style="flex:1">
+              <option value="">Select category</option>
+              <option value="mist">Hair &amp; Body Mist</option>
+              <option value="soap">Soap</option>
+              <option value="serum">Body Serum</option>
+            </select>
+            <button class="btn sm ghost" id="pNewCat" type="button">+ New</button>
+          </div>
         </div>
         <div class="fld"><label>Size <em style="color:var(--danger)">*</em></label><input id="pSize" type="text" placeholder="e.g. 110mL"></div>
         <div class="fld"><label>SRP / Regular Price (&#8369;) <em style="color:var(--danger)">*</em></label><input id="pPrice" type="number" min="0" placeholder="450"></div>
@@ -1405,6 +1619,10 @@ button:focus:not(:focus-visible){outline:none}
           <span style="font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Password</span>
           <code id="rcPass" style="font-size:.9375rem;font-weight:600;color:var(--brown);word-break:break-all"></code>
         </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem">
+          <span style="font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Reseller Code</span>
+          <code id="rcCode" style="font-size:.9375rem;font-weight:600;color:var(--brown);word-break:break-all"></code>
+        </div>
       </div>
       <p style="margin:0;font-size:.8rem;color:var(--danger)">&#9888; This password will not be shown again. Copy it now before closing.</p>
     </div>
@@ -1432,7 +1650,7 @@ var SESS_KEY    = 'aera-admin-token';
 /* ═════════════════════════════ */
 
 var $ = function(id){ return document.getElementById(id); };
-var peso = function(n){ return '\u20B1' + Number(n).toLocaleString('en-PH'); };
+var peso = function(n){ return '\u20B1' + Number(n).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 var esc  = function(s){ var d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; };
 
 var allOrders  = [];
@@ -1728,6 +1946,7 @@ function openDetail(o){
       +(o.vat_amount ? '<div class="dl"><span>12% VAT</span><span>'+peso(o.vat_amount||0)+'</span></div>' : '')
       +'<div class="dl"><span>Items Subtotal</span><span>'+peso(o.subtotal||0)+'</span></div>'
       +'<div class="dl"><span>Shipping Fee</span><span>'+peso(o.shipping||0)+'</span></div>'
+      +(o.discount_amount > 0 ? '<div class="dl" style="color:#2f6b3f"><span>Discount'+(o.discount_code ? ' ('+esc(o.discount_code)+')' : '')+'</span><span>-'+peso(o.discount_amount)+'</span></div>' : '')
       +'<div class="dl" style="font-weight:700;font-size:1rem;color:var(--brown)"><span>Total Paid</span><span>'+peso(o.total||0)+'</span></div>'
     +'</div>'
     /* receipt */
@@ -2015,7 +2234,7 @@ function openProductModal(id){
   var p = id ? allProducts.find(function(x){ return x.id === id; }) : null;
   document.getElementById('prodModalTitle').textContent = p ? 'Edit product' : 'Add product';
   document.getElementById('pName').value    = p ? p.name : '';
-  document.getElementById('pCat').value     = p ? p.category : '';
+  loadProductCategories(p ? p.category : '');
   document.getElementById('pSize').value    = p ? p.size : '';
   document.getElementById('pPrice').value   = p ? p.price : '';
   if(document.getElementById('pDiscountType')) {
@@ -2087,7 +2306,7 @@ if(document.getElementById('pPrice')) document.getElementById('pPrice').addEvent
 if(document.getElementById('pDiscount')) document.getElementById('pDiscount').addEventListener('input', updateSalePreview);
 if(document.getElementById('pDiscountType')) document.getElementById('pDiscountType').addEventListener('change', updateSalePreview);
 
-/* Content image preview handlers */
+/* Content image preview handlers — static fields */
 ['review1_img','review2_img','review3_img','story_img','slide1_img','slide2_img','slide3_img','cat1_img','cat2_img','cat3_img'].forEach(function(key){
   var fileInput = document.getElementById('c_' + key + '_file');
   if(!fileInput) return;
@@ -2097,6 +2316,7 @@ if(document.getElementById('pDiscountType')) document.getElementById('pDiscountT
     if(prev){ prev.src = URL.createObjectURL(file); prev.style.display = 'block'; }
   });
 });
+/* Dynamic cat card image previews (card 4+) handled via catCardsList delegation above */
 
 function uploadProductImage(file, id){
   var ext = file.name.split('.').pop();
@@ -2257,6 +2477,124 @@ document.getElementById('prodModalClose').addEventListener('click', closeProduct
 document.getElementById('prodModalCancel').addEventListener('click', closeProductModal);
 document.getElementById('prodOv').addEventListener('click', function(e){ if(e.target===this) closeProductModal(); });
 
+/* ── ADD CATEGORY HANDLERS ── */
+
+/* ── Product categories: persisted in localStorage ── */
+var PROD_CAT_DEFAULTS = [
+  { slug:'mist',  name:'Hair & Body Mist' },
+  { slug:'soap',  name:'Soap' },
+  { slug:'serum', name:'Body Serum' }
+];
+
+function loadProductCategories(selected) {
+  var stored = [];
+  try { stored = JSON.parse(localStorage.getItem('aera-prod-cats') || '[]'); } catch(e) {}
+  var all = PROD_CAT_DEFAULTS.slice();
+  stored.forEach(function(c) {
+    if (!all.some(function(d){ return d.slug === c.slug; })) all.push(c);
+  });
+  var sel = document.getElementById('pCat');
+  sel.innerHTML = '<option value="">Select category</option>' +
+    all.map(function(c){ return '<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>'; }).join('');
+  if (selected) sel.value = selected;
+}
+
+function saveProductCategory(name) {
+  var slug = name.toLowerCase().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-');
+  var stored = [];
+  try { stored = JSON.parse(localStorage.getItem('aera-prod-cats') || '[]'); } catch(e) {}
+  if (!PROD_CAT_DEFAULTS.some(function(d){ return d.slug===slug; }) &&
+      !stored.some(function(d){ return d.slug===slug; })) {
+    stored.push({ slug: slug, name: name });
+    try { localStorage.setItem('aera-prod-cats', JSON.stringify(stored)); } catch(e) {}
+  }
+  return slug;
+}
+
+function showInlineCatInput(selectId, btnId, onSave) {
+  var wrap = document.getElementById(btnId).parentNode;
+  if (document.getElementById(btnId + '-inline')) { // already open — focus
+    document.getElementById(btnId + '-inp').focus();
+    return;
+  }
+  var row = document.createElement('div');
+  row.id = btnId + '-inline';
+  row.style.cssText = 'display:flex;gap:.4rem;margin-top:.4rem';
+  var inp = document.createElement('input');
+  inp.id = btnId + '-inp';
+  inp.type = 'text';
+  inp.placeholder = 'Category name';
+  inp.maxLength = 60;
+  inp.style.cssText = 'flex:1;padding:.45rem .75rem;border:1px solid var(--line);border-radius:9999px;font:inherit;font-size:.85rem;color:var(--brown);background:#fff';
+  var saveBtn = document.createElement('button');
+  saveBtn.type = 'button';
+  saveBtn.textContent = 'Add';
+  saveBtn.className = 'btn sm';
+  var cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.textContent = '✕';
+  cancelBtn.className = 'btn sm ghost';
+
+  function cleanup() { if (row.parentNode) row.parentNode.removeChild(row); }
+
+  saveBtn.addEventListener('click', function(){
+    var val = inp.value.trim();
+    if (!val) { inp.focus(); return; }
+    onSave(val);
+    cleanup();
+  });
+  cancelBtn.addEventListener('click', cleanup);
+  inp.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { e.preventDefault(); saveBtn.click(); }
+    if (e.key === 'Escape') cleanup();
+  });
+
+  row.appendChild(inp);
+  row.appendChild(saveBtn);
+  row.appendChild(cancelBtn);
+  wrap.parentNode.insertBefore(row, wrap.nextSibling);
+  setTimeout(function(){ inp.focus(); }, 50);
+}
+
+document.getElementById('pNewCat').addEventListener('click', function(){
+  showInlineCatInput('pCat', 'pNewCat', function(name){
+    var slug = saveProductCategory(name);
+    loadProductCategories(slug);
+    toast('Category "' + name + '" added.');
+  });
+});
+
+document.getElementById('beNewCat').addEventListener('click', function(){
+  showInlineCatInput('beCategory', 'beNewCat', function(name){
+    var slug = name.toLowerCase().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-');
+    var btn = document.getElementById('beNewCat');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    supaFetch('/rest/v1/blog_categories', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ name: name, slug: slug })
+    })
+    .then(function(r){
+      if (!r.ok && r.status !== 409) throw new Error('Save failed (status ' + r.status + ')');
+      return loadBlogCategories(slug);
+    })
+    .then(function(){
+      toast('Category "' + name + '" added.');
+    })
+    .catch(function(err){
+      console.error('Blog category save failed:', err);
+      toast('Could not save category. It may already exist.');
+      loadBlogCategories();
+    })
+    .finally(function(){
+      btn.disabled = false;
+      btn.textContent = '+ New';
+    });
+  });
+});
+
+
 /* ── BLOG MANAGEMENT ── */
 var allBlogs=[], editingBlogId=null, blogSearchQ='';
 function blogDate(v){return v?new Date(v).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}):'&mdash;';}
@@ -2284,10 +2622,36 @@ function renderBlogTable(){
   $('blogTbody').querySelectorAll('[data-blog-delete]').forEach(function(b){b.onclick=function(){deleteBlog(b.dataset.blogDelete);};});
 }
 function loadBlogCategories(selected){
-  return supaFetch('/rest/v1/blog_categories?select=name,slug&order=name.asc').then(function(r){if(!r.ok)throw Error('Category load failed');return r.json();}).then(function(rows){
-    $('beCategory').innerHTML=rows.map(function(c){return '<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>';}).join('');
-    if(selected)$('beCategory').value=selected;
-  });
+  return supaFetch('/rest/v1/blog_categories?select=name,slug&order=name.asc')
+    .then(function(r){
+      if(!r.ok) throw Error('Category load failed (status ' + r.status + ')');
+      return r.json();
+    })
+    .then(function(rows){
+      if(!rows || !rows.length){
+        $('beCategory').innerHTML='<option value="">No categories yet — add one with + New</option>';
+        if(selected){
+          var opt=document.createElement('option');
+          opt.value=selected;opt.textContent=selected;
+          $('beCategory').appendChild(opt);
+          $('beCategory').value=selected;
+        }
+        return;
+      }
+      $('beCategory').innerHTML=rows.map(function(c){return '<option value="'+esc(c.slug)+'">'+esc(c.name)+'</option>';}).join('');
+      if(selected)$('beCategory').value=selected;
+    })
+    .catch(function(err){
+      console.warn('blog_categories fetch:', err.message);
+      // Table may not exist yet — show free-text fallback
+      $('beCategory').innerHTML='';
+      if(selected){
+        var opt=document.createElement('option');
+        opt.value=selected;opt.textContent=selected;
+        $('beCategory').appendChild(opt);
+        $('beCategory').value=selected;
+      }
+    });
 }
 function openBlogEditor(id){
   editingBlogId=id||null;$('blogEditorOverlay').classList.add('open');$('blogEditorOverlay').setAttribute('aria-hidden','false');$('beErr').textContent='';
@@ -2560,9 +2924,11 @@ document.querySelectorAll('.admin-tab').forEach(function(tab){
     if(tab.dataset.tab === 'shipping') loadShippingZones();
     if(tab.dataset.tab === 'products') loadProducts();
     if(tab.dataset.tab === 'content') loadContent();
+    if(tab.dataset.tab === 'about') loadAboutContent();
     if(tab.dataset.tab === 'blogs') loadBlogs();
     if(tab.dataset.tab === 'resellers') loadResellers();
     if(tab.dataset.tab === 'newsletter') loadNewsletter();
+    if(tab.dataset.tab === 'discounts') loadDiscountCodes();
   });
 });
 
@@ -3136,12 +3502,12 @@ if($('refreshShippingBtn')) $('refreshShippingBtn').onclick = function(){ loadSh
 var CONTENT_KEYS = [
   'topbar_text','topbar_active',
   'slide1_badge','slide1_title','slide1_sub','slide1_btn1','slide1_btn2','slide1_img',
-  'slide2_badge','slide2_title','slide2_sub','slide2_img',
-  'slide3_badge','slide3_title','slide3_sub','slide3_img',
+  'slide2_badge','slide2_title','slide2_sub','slide2_btn1','slide2_btn1_link','slide2_btn2','slide2_btn2_link','slide2_img',
+  'slide3_badge','slide3_title','slide3_sub','slide3_btn1','slide3_btn1_link','slide3_btn2','slide3_btn2_link','slide3_img',
   'collection_label','collection_title','collection_sub',
-  'cat1_img','cat1_tag','cat1_title','cat1_meta',
-  'cat2_img','cat2_tag','cat2_title','cat2_meta',
-  'cat3_img','cat3_tag','cat3_title','cat3_meta',
+  'cat1_img','cat1_tag','cat1_title','cat1_meta','cat1_link','cat1_cat',
+  'cat2_img','cat2_tag','cat2_title','cat2_meta','cat2_link','cat2_cat',
+  'cat3_img','cat3_tag','cat3_title','cat3_meta','cat3_link','cat3_cat',
   'products_label','products_title','products_sub',
   'review1_name','review1_text','review1_img',
   'review2_name','review2_text','review2_img',
@@ -3165,6 +3531,14 @@ function loadContent(){
     .then(function(r){ return r.json(); })
     .then(function(data){
       if(!Array.isArray(data)) return;
+      // Build a map first
+      var contentMap = {};
+      data.forEach(function(row){ contentMap[row.key] = row.value || ''; });
+
+      // Restore extra cat cards before populating fields
+      restoreExtraCatCards(contentMap);
+      syncCatCardKeys();
+
       data.forEach(function(row){
         var el = document.getElementById('c_' + row.key);
         if(!el) return;
@@ -3221,9 +3595,17 @@ var SECTION_DEFAULTS = {
     slide2_badge: 'SECOND SKIN BODY SERUM \u00b7 100 ML',
     slide2_title: 'Soft, light, all yours.',
     slide2_sub: 'A lightweight body serum for the moments after your shower, and a little extra care whenever you need it.',
+    slide2_btn1: 'Discover Second Skin',
+    slide2_btn1_link: 'shop.html#serum',
+    slide2_btn2: '',
+    slide2_btn2_link: '',
     slide3_badge: 'AERA CIRCLE \u00b7 RESELLER COMMUNITY',
     slide3_title: 'A little room to grow.',
-    slide3_sub: 'Good things are even better shared. Join a community of individuals and businesses bringing AERA to their own circles.'
+    slide3_sub: 'Good things are even better shared. Join a community of individuals and businesses bringing AERA to their own circles.',
+    slide3_btn1: 'Explore AERA Circle',
+    slide3_btn1_link: 'circle.html',
+    slide3_btn2: 'Discover the collection',
+    slide3_btn2_link: 'shop.html'
   },
   collection: {
     collection_label: 'Shop by category',
@@ -3232,13 +3614,22 @@ var SECTION_DEFAULTS = {
   },
   category_cards: {
     cat1_tag: 'Fragrance',
+    cat1_title: 'Hair & Body Mists',
     cat1_meta: '5 scents \u00b7 110mL',
+    cat1_link: 'shop.html#mist',
+    cat1_cat: 'mist',
     cat1_img: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=700&auto=format&fit=crop&q=80',
     cat2_tag: 'Skincare',
+    cat2_title: 'Soaps',
     cat2_meta: '2 soaps \u00b7 90g',
+    cat2_link: 'shop.html#soap',
+    cat2_cat: 'soap',
     cat2_img: 'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=700&auto=format&fit=crop&q=80',
     cat3_tag: 'Body Care',
+    cat3_title: 'Body Serum',
     cat3_meta: 'Second Skin \u00b7 100mL',
+    cat3_link: 'shop.html#serum',
+    cat3_cat: 'serum',
     cat3_img: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&auto=format&fit=crop&q=80'
   },
   products_section: {
@@ -3352,7 +3743,10 @@ document.getElementById('saveContentBtn').addEventListener('click', function(){
   btn.disabled = true; btn.textContent = 'Uploading images\u2026';
 
   /* Check which image fields have new files to upload */
-  var imageFields = ['review1_img','review2_img','review3_img','story_img','slide1_img','slide2_img','slide3_img','cat1_img','cat2_img','cat3_img'];
+  /* Collect all current cat card numbers (3 built-in + any extras) */
+  var catCount = CAT_CARD_COUNT;
+  var imageFields = ['review1_img','review2_img','review3_img','story_img','slide1_img','slide2_img','slide3_img'];
+  for(var ci = 1; ci <= catCount; ci++) imageFields.push('cat' + ci + '_img');
   var uploadPromises = imageFields.map(function(key){
     var fileInput = document.getElementById('c_' + key + '_file');
     if(!fileInput || !fileInput.files[0]) return Promise.resolve(null);
@@ -3370,6 +3764,7 @@ document.getElementById('saveContentBtn').addEventListener('click', function(){
       btn.textContent = 'Saving content\u2026';
       
       var updates = CONTENT_KEYS.map(function(key){
+        if(key === 'cat_count') return { key: 'cat_count', value: String(CAT_CARD_COUNT), updated_at: new Date().toISOString() };
         var el = document.getElementById('c_' + key);
         if(!el) return null;
         var value = el.type === 'checkbox' ? String(el.checked) : el.value;
@@ -3381,7 +3776,7 @@ document.getElementById('saveContentBtn').addEventListener('click', function(){
     .then(function(){ 
       toast('Content saved! Changes are live on the homepage.'); 
       /* Clear file inputs after successful save */
-      ['review1_img','review2_img','review3_img','story_img','slide1_img','slide2_img','slide3_img','cat1_img','cat2_img','cat3_img'].forEach(function(key){
+      imageFields.forEach(function(key){
         var fileInput = document.getElementById('c_' + key + '_file');
         if(fileInput) fileInput.value = '';
       });
@@ -3392,6 +3787,181 @@ document.getElementById('saveContentBtn').addEventListener('click', function(){
     })
     .finally(function(){ btn.disabled = false; btn.textContent = 'Save all changes'; });
 });
+
+/* ══════════════════════════════
+   DYNAMIC CATEGORY CARDS
+   ══════════════════════════════ */
+var CAT_CARD_COUNT = 3; // starts at 3, increases as user adds more
+
+function getCatCardCount() {
+  return CAT_CARD_COUNT;
+}
+
+function buildCatCardHTML(n) {
+  return '<div data-cat-card="'+n+'" style="border-top:1px solid var(--line);padding-top:1.25rem">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">'
+    +'<p style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0">Card '+n+'</p>'
+    +'<button type="button" class="btn sm danger" data-remove-cat-card="'+n+'" style="height:28px;font-size:.72rem;padding:0 .6rem">Remove</button>'
+    +'</div>'
+    +'<div style="display:grid;gap:.75rem">'
+    +'<div class="fld"><label>Image</label>'
+    +'<div style="display:flex;align-items:center;gap:.75rem">'
+    +'<input id="c_cat'+n+'_img_file" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:.8rem;flex:1">'
+    +'<img id="c_cat'+n+'_img_preview" src="" alt="" style="width:80px;height:80px;border-radius:8px;object-fit:cover;border:1px solid var(--line);display:none">'
+    +'</div>'
+    +'<input id="c_cat'+n+'_img" type="hidden">'
+    +'</div>'
+    +'<div class="fld"><label>Tag <span style="color:var(--muted);font-weight:400">(small label above title)</span></label><input id="c_cat'+n+'_tag" type="text" placeholder="e.g. New Arrivals"></div>'
+    +'<div class="fld"><label>Title</label><input id="c_cat'+n+'_title" type="text" placeholder="e.g. Body Lotion"></div>'
+    +'<div class="fld"><label>Meta <span style="color:var(--muted);font-weight:400">(description below title)</span></label><input id="c_cat'+n+'_meta" type="text" placeholder="e.g. 3 variants · 200mL"></div>'
+    +'<div class="fld"><label>Link</label><input id="c_cat'+n+'_link" type="text" placeholder="e.g. shop.html#lotion"></div>'
+    +'<div class="fld"><label>Filter category slug</label><input id="c_cat'+n+'_cat" type="text" placeholder="e.g. lotion"></div>'
+    +'</div></div>';
+}
+
+function syncCatCardKeys() {
+  // Rebuild CONTENT_KEYS cat entries dynamically
+  var baseKeys = CONTENT_KEYS.filter(function(k){ return !/^cat\d+_/.test(k) && k !== 'cat_count'; });
+  var catKeys = [];
+  for(var i = 1; i <= CAT_CARD_COUNT; i++){
+    catKeys = catKeys.concat(['cat'+i+'_img','cat'+i+'_tag','cat'+i+'_title','cat'+i+'_meta','cat'+i+'_link','cat'+i+'_cat']);
+  }
+  // Insert cat keys after collection_sub
+  var insertIdx = baseKeys.indexOf('collection_sub') + 1;
+  CONTENT_KEYS = baseKeys.slice(0, insertIdx).concat(catKeys).concat(['cat_count']).concat(baseKeys.slice(insertIdx));
+}
+
+// Listen for file input changes on dynamically added cards
+document.getElementById('catCardsList').addEventListener('change', function(e){
+  var inp = e.target;
+  if(inp.type !== 'file' || !inp.id || !inp.id.endsWith('_img_file')) return;
+  var key = inp.id.replace('c_','').replace('_file','');
+  var preview = document.getElementById('c_' + key + '_preview');
+  if(!preview) return;
+  var file = inp.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev){ preview.src = ev.target.result; preview.style.display = 'block'; };
+  reader.readAsDataURL(file);
+});
+
+// Remove card handler
+document.getElementById('catCardsList').addEventListener('click', function(e){
+  var btn = e.target.closest('[data-remove-cat-card]');
+  if(!btn) return;
+  var n = parseInt(btn.dataset.removeCatCard, 10);
+  if(n <= 3){ toast('Cannot remove the first 3 default cards.'); return; }
+  var card = document.querySelector('[data-cat-card="'+n+'"]');
+  if(card) card.remove();
+  CAT_CARD_COUNT--;
+  syncCatCardKeys();
+  toast('Card removed.');
+});
+
+if($('addCatCardBtn')) $('addCatCardBtn').addEventListener('click', function(){
+  CAT_CARD_COUNT++;
+  syncCatCardKeys();
+  var list = document.getElementById('catCardsList');
+  var div = document.createElement('div');
+  div.innerHTML = buildCatCardHTML(CAT_CARD_COUNT);
+  list.appendChild(div.firstElementChild);
+  list.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  toast('Card ' + CAT_CARD_COUNT + ' added — fill in the details then Save all changes.');
+});
+
+// On load: restore extra cards saved in DB
+function restoreExtraCatCards(contentMap) {
+  var saved = parseInt(contentMap['cat_count'] || '3', 10);
+  if(isNaN(saved) || saved < 3) saved = 3;
+  for(var i = CAT_CARD_COUNT + 1; i <= saved; i++){
+    CAT_CARD_COUNT++;
+    var list = document.getElementById('catCardsList');
+    var div = document.createElement('div');
+    div.innerHTML = buildCatCardHTML(CAT_CARD_COUNT);
+    list.appendChild(div.firstElementChild);
+  }
+  if(saved > 3) syncCatCardKeys();
+}
+
+// Initial sync
+syncCatCardKeys();
+
+/* ══════════════════════════════
+   ABOUT PAGE CONTENT
+   ══════════════════════════════ */
+var ABOUT_KEYS = [
+  'about_label','about_headline','about_intro','about_pic',
+  'about_blk1_title','about_blk1_text','about_blk2_title','about_blk2_text',
+  'about_blk3_title','about_blk3_text',
+  'about_val1_title','about_val1_text','about_val2_title','about_val2_text',
+  'about_val3_title','about_val3_text'
+];
+
+function loadAboutContent(){
+  supaFetch('/rest/v1/site_content?select=*')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if(!Array.isArray(data)) return;
+      data.forEach(function(row){
+        if(ABOUT_KEYS.indexOf(row.key) === -1) return;
+        var el = document.getElementById('c_' + row.key);
+        if(!el) return;
+        el.value = row.value || '';
+        if(row.key === 'about_pic' && row.value){
+          var preview = document.getElementById('c_about_pic_preview');
+          if(preview){ preview.src = row.value; preview.style.display = 'block'; }
+        }
+      });
+    })
+    .catch(function(){ toast('Failed to load About page content.'); });
+}
+
+/* Preview image on file select */
+var aboutPicFile = document.getElementById('c_about_pic_file');
+if(aboutPicFile){
+  aboutPicFile.addEventListener('change', function(){
+    var file = this.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var preview = document.getElementById('c_about_pic_preview');
+      if(preview){ preview.src = e.target.result; preview.style.display = 'block'; }
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+if($('saveAboutBtn')){
+  $('saveAboutBtn').addEventListener('click', function(){
+    var btn = this;
+    btn.disabled = true; btn.textContent = 'Saving\u2026';
+
+    var fileInput = document.getElementById('c_about_pic_file');
+    var uploadPromise = Promise.resolve(null);
+    if(fileInput && fileInput.files[0]){
+      uploadPromise = uploadContentImage(fileInput.files[0], 'about_pic').then(function(url){
+        var hidden = document.getElementById('c_about_pic');
+        if(hidden) hidden.value = url;
+        return url;
+      });
+    }
+
+    uploadPromise.then(function(){
+      var updates = ABOUT_KEYS.map(function(key){
+        var el = document.getElementById('c_' + key);
+        if(!el) return null;
+        return { key: key, value: el.value, updated_at: new Date().toISOString() };
+      }).filter(Boolean);
+      return aeraApi('admin-update-content', { content: updates });
+    })
+    .then(function(){
+      toast('About page saved! Changes are live.');
+      if(fileInput) fileInput.value = '';
+    })
+    .catch(function(err){ toast('Save failed: ' + (err.message || 'Unknown error')); })
+    .finally(function(){ btn.disabled = false; btn.textContent = 'Save all changes'; });
+  });
+}
 
 /* ══════════════════════════════
    RESELLERS
@@ -3549,14 +4119,23 @@ function loadResellers(){
     if(!body) return;
     body.innerHTML = resellerRows.length ? resellerRows.map(function(r){
       var b = r.reseller_balances && r.reseller_balances[0] ? r.reseller_balances[0].balance : 0;
+      var monthlySpent = r.reseller_balances && r.reseller_balances[0] ? Number(r.reseller_balances[0].monthly_spent || 0) : 0;
+      var TIER_QUOTA = { tier1: 6000, tier2: 20000, tier3: 30000 };
+      var TIER_NAMES = { tier1: 'AERA Member', tier2: 'AERA Partner', tier3: 'AERA Stockist' };
+      var tierLabel = r.tier ? TIER_NAMES[r.tier] : '&mdash;';
+      var quotaLabel = r.tier ? (peso(monthlySpent) + ' / ' + peso(TIER_QUOTA[r.tier])) : '&mdash;';
+      var codeLabel = r.reseller_code ? ('<code style="font-size:.8rem;background:#f0ede8;padding:2px 6px;border-radius:4px">' + esc(r.reseller_code) + '</code>') : '&mdash;';
       var cachedEmail = resellerEmailCache[r.id] || '';
       return '<tr><td><b>' + esc(r.full_name) + '</b><br><small style="color:var(--muted)">' + esc(cachedEmail || r.address || '') + '</small></td>' +
              '<td>' + esc(r.business_name || '\u2014') + '</td>' +
              '<td>' + esc(r.contact_number || '\u2014') + '</td>' +
+             '<td>' + tierLabel + '</td>' +
+             '<td>' + quotaLabel + '</td>' +
+             '<td>' + codeLabel + '</td>' +
              '<td>' + peso(b) + '</td>' +
              '<td><span class="badge ' + (r.is_active ? 'confirmed' : 'cancelled') + '">' + (r.is_active ? 'Active' : 'Inactive') + '</span></td>' +
              '<td><button class="btn sm ghost" data-r-edit="' + esc(r.id) + '">Edit</button> <button class="btn sm ghost" data-r-balance="' + esc(r.id) + '">Balance</button></td></tr>';
-    }).join('') : '<tr><td colspan="6"><div class="tbl-empty">No reseller accounts yet.</div></td></tr>';
+    }).join('') : '<tr><td colspan="9"><div class="tbl-empty">No reseller accounts yet.</div></td></tr>';
     body.querySelectorAll('[data-r-edit]').forEach(function(b){
       b.onclick = function(){ openReseller(b.dataset.rEdit); };
     });
@@ -3591,6 +4170,7 @@ function openReseller(id){
   }
   $('rContact').value = r ? (r.contact_number || '') : '';
   $('rAddress').value = r ? (r.address || '') : '';
+  if($('rTier')) $('rTier').value = r ? (r.tier || '') : '';
   $('rBalance').value = r ? (r.reseller_balances && r.reseller_balances[0] ? r.reseller_balances[0].balance : 0) : 0;
   $('rBalance').disabled = !!r;
   var pw = r ? (r.temp_password || resellerPasswordCache[r.id] || '') : '';
@@ -3723,7 +4303,8 @@ if($('saveResellerBtn')) $('saveResellerBtn').onclick = function(){
     businessName: $('rBusiness').value.trim(),
     contactNumber: $('rContact').value.trim(),
     address: $('rAddress').value.trim(),
-    isActive: $('rActive').checked
+    isActive: $('rActive').checked,
+    tier: $('rTier') ? ($('rTier').value || null) : null
   };
   var btn = this;
   btn.disabled = true;
@@ -3735,6 +4316,10 @@ if($('saveResellerBtn')) $('saveResellerBtn').onclick = function(){
         password: $('rPassword').value,
         initialBalance: Number($('rBalance').value) || 0
       }));
+  if(!editingResellerId && !p.tier){
+    $('resellerMsg').style.color='var(--warn)';
+    $('resellerMsg').textContent='Note: No tier assigned — reseller code will not be generated until a tier is set.';
+  }
   request.then(function(res){
     $('resellerEditor').hidden = true;
     if(!editingResellerId){
@@ -3754,7 +4339,7 @@ if($('saveResellerBtn')) $('saveResellerBtn').onclick = function(){
         resellerEmailCache[res.id] = window._pendingResellerEmail;
         window._pendingResellerEmail = null;
       }
-      showResellerCredentials(name, email, pass);
+      showResellerCredentials(name, email, pass, res.resellerCode || '');
     } else {
       toast('Reseller updated.');
     }
@@ -3768,11 +4353,13 @@ if($('saveResellerBtn')) $('saveResellerBtn').onclick = function(){
 };
 
 /* ── RESELLER CREDENTIALS MODAL ── */
-function showResellerCredentials(name, email, pass){
+function showResellerCredentials(name, email, pass, code){
   $('rcName').textContent = name;
   $('rcEmail').textContent = email;
   $('rcPass').textContent = pass;
+  $('rcCode').textContent = code || '(no tier assigned)';
   $('resellerCredOv').classList.add('open');
+  $('resellerCredOv').setAttribute('aria-hidden', 'false');
 }
 if($('resellerCredOv')){
   $('resellerCredOv').onclick = function(e){ if(e.target===this) this.classList.remove('open'); };
@@ -3780,7 +4367,7 @@ if($('resellerCredOv')){
 if($('rcCloseBtn')) $('rcCloseBtn').onclick = function(){ $('resellerCredOv').classList.remove('open'); };
 if($('rcCopyBtn')){
   $('rcCopyBtn').onclick = function(){
-    var text = 'Email: ' + $('rcEmail').textContent + '\nPassword: ' + $('rcPass').textContent;
+    var text = 'Email: ' + $('rcEmail').textContent + '\nPassword: ' + $('rcPass').textContent + '\nReseller Code: ' + $('rcCode').textContent;
     navigator.clipboard ? navigator.clipboard.writeText(text).then(function(){ toast('Credentials copied!'); }) : toast('Copy manually: ' + text);
   };
 }
@@ -3955,23 +4542,26 @@ if($('sendBroadcastBtn')){
   $('sendBroadcastBtn').onclick = function(){
     var subject = $('nlSubject').value.trim();
     var message = $('nlBody').value.trim();
+    var segment = $('nlSegment') ? $('nlSegment').value : 'all';
+    var segmentLabels = {
+      all: 'all subscribers',
+      new_7days: 'new subscribers (last 7 days)',
+      customers: 'customers who have placed an order',
+      metro_manila: 'Metro Manila customers'
+    };
+    var segmentLabel = segmentLabels[segment] || segment;
+
     if(!subject || !message){
       $('nlMsg').textContent = 'Please enter a subject line and announcement message.';
       $('nlMsg').style.color = 'var(--danger)';
       return;
     }
-    var count = nlSubscribers.length;
-    if(!count){
-      $('nlMsg').textContent = 'No subscribers available to send to.';
-      $('nlMsg').style.color = 'var(--danger)';
-      return;
-    }
-    if(!confirm('Broadcast this announcement to all ' + count + ' subscriber(s)?')) return;
+    if(!confirm('Broadcast this announcement to ' + segmentLabel + '?')) return;
 
     var btn = this;
     btn.disabled = true;
     btn.textContent = 'Broadcasting\u2026';
-    $('nlMsg').textContent = 'Sending announcement to ' + count + ' subscriber(s)\u2026';
+    $('nlMsg').textContent = 'Sending to ' + segmentLabel + '\u2026';
     $('nlMsg').style.color = 'var(--brown)';
 
     aeraApi('admin-send-newsletter', {
@@ -3982,7 +4572,8 @@ if($('sendBroadcastBtn')){
       imageUrl: $('nlImageUrl') ? $('nlImageUrl').value.trim() : '',
       imageCaption: $('nlImageCaption') ? $('nlImageCaption').value.trim() : '',
       ctaLabel: $('nlCtaLabel').value.trim(),
-      ctaUrl: $('nlCtaLabel').value.trim() ? 'shop.html' : ''
+      ctaUrl: $('nlCtaLabel').value.trim() ? 'shop.html' : '',
+      segment: segment
     }).then(function(res){
       $('nlMsg').textContent = res.message || 'Newsletter broadcast sent successfully!';
       $('nlMsg').style.color = 'var(--ok)';
@@ -3992,7 +4583,7 @@ if($('sendBroadcastBtn')){
       $('nlMsg').style.color = 'var(--danger)';
     }).finally(function(){
       btn.disabled = false;
-      btn.textContent = 'Broadcast to All Subscribers';
+      btn.textContent = 'Broadcast Newsletter';
     });
   };
 }
@@ -4011,7 +4602,181 @@ if(getToken()){
   startApp();
 }
 
+
+/* ══════════════════════════════
+   DISCOUNT CODES (inside IIFE - has access to $, aeraApi, toast, esc)
+   ══════════════════════════════ */
+/* ══════════════════════════════
+   DISCOUNT CODES
+   ══════════════════════════════ */
+var allDiscountCodes = [];
+var editingDiscountId = null;
+
+function discountDate(v){ return v ? new Date(v).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'}) : '&mdash;'; }
+
+function loadDiscountCodes(){
+  renderTableSkeleton('discountTbody', 3, 9);
+  aeraApi('admin-list-discount-codes')
+    .then(function(res){
+      allDiscountCodes = Array.isArray(res.codes) ? res.codes : [];
+      renderDiscountTable();
+    })
+    .catch(function(){ toast('Failed to load discount codes.'); });
+}
+
+function renderDiscountTable(){
+  var tbody = $('discountTbody');
+  if(!tbody) return;
+  if(!allDiscountCodes.length){
+    tbody.innerHTML = '<tr><td colspan="9"><div class="tbl-empty">No discount codes yet. Click <b>+ New Code</b> to create one.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = allDiscountCodes.map(function(c){
+    var typeLbl = c.type === 'fixed' ? '&#8369;' : '%';
+    var val = c.type === 'fixed' ? '&#8369;' + Number(c.value).toLocaleString('en-PH') : c.value + '%';
+    var srcBadge = {newsletter:'<span class="badge published">Newsletter</span>', affiliate:'<span class="badge shipped">Affiliate</span>', manual:'<span class="badge draft">Manual</span>'}[c.source] || '<span class="badge draft">Other</span>';
+    var statusBadge = c.is_active ? '<span class="badge confirmed">Active</span>' : '<span class="badge cancelled">Inactive</span>';
+    var maxUsesLbl = c.max_uses > 0 ? c.max_uses : '&infin;';
+    return '<tr>'
+      +'<td style="font-family:monospace;font-weight:700;letter-spacing:.06em">'+esc(c.code)+'</td>'
+      +'<td>'+typeLbl+'</td>'
+      +'<td>'+val+'</td>'
+      +'<td>'+srcBadge+'</td>'
+      +'<td><button class="btn sm ghost" data-dc-usage="'+esc(c.code)+'" style="font-variant-numeric:tabular-nums">'+(c.used_count||0)+' used</button></td>'
+      +'<td>'+maxUsesLbl+'</td>'
+      +'<td>'+discountDate(c.expires_at)+'</td>'
+      +'<td>'+statusBadge+'</td>'
+      +'<td><div style="display:flex;gap:.35rem;flex-wrap:wrap">'
+        +'<button class="btn sm ghost" data-dc-edit="'+esc(c.id)+'">Edit</button>'
+        +'<button class="btn sm ghost" data-dc-toggle="'+esc(c.id)+'">'+(c.is_active?'Disable':'Enable')+'</button>'
+        +'<button class="btn sm danger" data-dc-delete="'+esc(c.id)+'">Delete</button>'
+      +'</div></td>'
+    +'</tr>';
+  }).join('');
+  tbody.querySelectorAll('[data-dc-edit]').forEach(function(b){ b.onclick = function(){ openDiscountEditor(b.dataset.dcEdit); }; });
+  tbody.querySelectorAll('[data-dc-toggle]').forEach(function(b){ b.onclick = function(){ toggleDiscountCode(b.dataset.dcToggle); }; });
+  tbody.querySelectorAll('[data-dc-delete]').forEach(function(b){ b.onclick = function(){ deleteDiscountCode(b.dataset.dcDelete); }; });
+  tbody.querySelectorAll('[data-dc-usage]').forEach(function(b){ b.onclick = function(){ openDiscountUsage(b.dataset.dcUsage); }; });
+}
+
+function openDiscountEditor(id){
+  editingDiscountId = id || null;
+  var c = id ? allDiscountCodes.find(function(x){ return x.id === id; }) : null;
+  $('discountEditorTitle').textContent = c ? 'Edit Code: ' + c.code : 'New Discount Code';
+  $('dc_code').value = c ? c.code : '';
+  $('dc_code').readOnly = !!c;
+  $('dc_code').style.opacity = c ? '.6' : '';
+  $('dc_type').value = c ? (c.type || 'percentage') : 'percentage';
+  $('dc_value').value = c ? (c.value || '') : '';
+  $('dc_min_order').value = c ? (c.min_order || 0) : 0;
+  $('dc_max_uses').value = c ? (c.max_uses || 0) : 0;
+  $('dc_expires_at').value = c && c.expires_at ? new Date(c.expires_at).toISOString().slice(0,16) : '';
+  $('dc_source').value = c ? (c.source || 'manual') : 'newsletter';
+  $('dc_description').value = c ? (c.description || '') : '';
+  $('dc_once_per_email').checked = c ? !!c.once_per_email : true;
+  $('dc_is_active').checked = c ? !!c.is_active : true;
+  $('discountEditorErr').textContent = '';
+  $('discountEditor').hidden = false;
+  $('discountEditor').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function closeDiscountEditor(){
+  $('discountEditor').hidden = true;
+  editingDiscountId = null;
+}
+
+if($('addDiscountBtn')) $('addDiscountBtn').onclick = function(){ openDiscountEditor(null); };
+if($('cancelDiscountBtn')) $('cancelDiscountBtn').onclick = closeDiscountEditor;
+
+if($('saveDiscountBtn')) $('saveDiscountBtn').onclick = function(){
+  var btn = this;
+  var code = ($('dc_code').value || '').trim().toUpperCase().replace(/\s/g,'');
+  var value = Number($('dc_value').value);
+  if(!code){ $('discountEditorErr').textContent = 'Code is required.'; return; }
+  if(!value || value <= 0){ $('discountEditorErr').textContent = 'Value must be greater than 0.'; return; }
+  btn.disabled = true; btn.textContent = 'Saving…';
+  $('discountEditorErr').textContent = '';
+  aeraApi('admin-save-discount-code', {
+    codeId: editingDiscountId || null,
+    code: code,
+    type: $('dc_type').value,
+    value: value,
+    minOrder: Number($('dc_min_order').value) || 0,
+    maxUses: Number($('dc_max_uses').value) || 0,
+    expiresAt: $('dc_expires_at').value ? new Date($('dc_expires_at').value).toISOString() : null,
+    source: $('dc_source').value,
+    description: $('dc_description').value,
+    oncePerEmail: $('dc_once_per_email').checked,
+    isActive: $('dc_is_active').checked
+  })
+  .then(function(res){
+    var msg = editingDiscountId ? 'Code updated.' : 'Code created.';
+    if(res.autoDisabledOthers) msg += ' Previous newsletter code was automatically disabled.';
+    toast(msg);
+    closeDiscountEditor();
+    loadDiscountCodes();
+  })
+  .catch(function(err){ $('discountEditorErr').textContent = err.message || 'Failed to save.'; })
+  .finally(function(){ btn.disabled = false; btn.textContent = 'Save code'; });
+};
+
+function toggleDiscountCode(id){
+  aeraApi('admin-toggle-discount-code', { codeId: id })
+    .then(function(res){ toast('Code ' + (res.is_active ? 'enabled' : 'disabled') + '.'); loadDiscountCodes(); })
+    .catch(function(err){ toast(err.message); });
+}
+
+function deleteDiscountCode(id){
+  var c = allDiscountCodes.find(function(x){ return x.id === id; });
+  if(!confirm('Delete code "' + (c ? c.code : id) + '"? This cannot be undone.')) return;
+  aeraApi('admin-delete-discount-code', { codeId: id })
+    .then(function(){ toast('Code deleted.'); loadDiscountCodes(); })
+    .catch(function(err){ toast(err.message); });
+}
+
+function openDiscountUsage(code){
+  $('dcUsageTitle').textContent = 'Usage — ' + code;
+  $('dcUsageContent').innerHTML = '<div class="tbl-empty">Loading&hellip;</div>';
+  $('dcUsageOv').classList.add('open');
+  $('dcUsageOv').setAttribute('aria-hidden','false');
+
+  aeraApi('admin-get-discount-usage', { code: code })
+    .then(function(res){
+      var usage = res.usage || [];
+      if(!usage.length){
+        $('dcUsageContent').innerHTML = '<div class="tbl-empty">No usage records yet — this code has not been used at checkout.</div>';
+        return;
+      }
+      $('dcUsageContent').innerHTML =
+        '<p style="font-size:.8rem;color:var(--muted);margin:0 0 .75rem">'+usage.length+' use'+(usage.length===1?'':'s')+' recorded</p>'
+        +'<div class="tbl-wrap"><table><colgroup><col><col style="width:160px"><col style="width:120px"></colgroup>'
+        +'<thead><tr><th>Email</th><th>Order #</th><th>Date used</th></tr></thead>'
+        +'<tbody>'
+        +usage.map(function(u){
+          return '<tr>'
+            +'<td>'+esc(u.customer_email)+'</td>'
+            +'<td style="font-family:monospace;font-size:.8rem">'+esc(u.order_number)+'</td>'
+            +'<td style="white-space:nowrap">'+new Date(u.created_at).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+'</td>'
+          +'</tr>';
+        }).join('')
+        +'</tbody></table></div>';
+    })
+    .catch(function(err){
+      $('dcUsageContent').innerHTML = '<div class="tbl-empty" style="color:var(--danger)">Failed to load usage: '+esc(err.message)+'</div>';
+    });
+}
+
+if($('dcUsageClose')) $('dcUsageClose').onclick = function(){
+  $('dcUsageOv').classList.remove('open');
+  $('dcUsageOv').setAttribute('aria-hidden','true');
+};
+if($('dcUsageOv')) $('dcUsageOv').addEventListener('click', function(e){
+  if(e.target === this){ this.classList.remove('open'); this.setAttribute('aria-hidden','true'); }
+});
+
 })();
 </script>
+
 </body>
 </html>
+

@@ -1,6 +1,6 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" href="images/favicon-website.png">
+<link rel="icon" type="image/png" href="images/aera-favicon-new.png">
 <title>Shipping &amp; Delivery | AERA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
@@ -48,21 +48,8 @@ tr:last-child td{border-bottom:0}
 @media(max-width:639px){.ct-bottom{flex-direction:column;align-items:flex-start}}
 </style></head>
 <body>
-<div class="topbar"><a href="shop.html">Bloom is here: our garden-party launch collection</a></div>
-<header class="nav">
-  <a href="index.html" aria-label="AERA home"><img src="images/aera-logo-black.png" class="logo" alt="AERA"></a>
-  <nav class="nav-links" aria-label="Primary navigation">
-    <a href="index.html">Home</a>
-    <a href="shop.html">Shop</a>
-    <a href="about.html">About Us</a>
-    <a href="circle.html">AERA Circle</a>
-    <a href="reseller.html">Reseller Portal</a>
-    <a href="track-order.html">Track my order</a>
-  </nav>
-  <button class="m-burger" id="mBurger" type="button" aria-label="Open menu">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-  </button>
-</header>
+<script src="nav-loader.js"></script>
+<div id="nav-placeholder"></div>
 
 <div class="m-drawer" id="mDrawer" aria-hidden="true">
   <div class="m-drawer-top">
@@ -270,7 +257,7 @@ var TOPICS = [
   { id:'products', label:'Explore our products', intro:'What would you like to know about our products?',
     qs:[
       { q:'What products does AERA offer?', k:'collection items catalog sell mist serum soap',
-        a:['A little something for your everyday rituals. ✿ Our collection includes five Hair & Body Mists, a Body Serum and two soaps. Explore the collection to find your next favorite.'],
+        a:['A little something for your everyday rituals. ? Our collection includes five Hair & Body Mists, a Body Serum and two soaps. Explore the collection to find your next favorite.'],
         b:[{l:'Explore the collection', go:'#collection'}] },
       { q:'How do I choose a scent?', k:'scent smell fragrance choose pick recommend which',
         a:['Looking for a new favorite? Each of our five mists has its own personality. Visit the collection to explore them, or message us if you&rsquo;d like a little help choosing.'],
@@ -303,9 +290,9 @@ var TOPICS = [
         a:['We currently deliver nationwide. If you&rsquo;re unsure whether we can reach you, send us a message and we&rsquo;ll check.'],
         b:[{l:'Message us directly', url:FB_URL}] },
       { q:'How long will delivery take?', k:'long days time arrive when dispatch courier',
-        a:['Orders are packed within 3–5 business days. After that, delivery time depends on the courier and your destination. We&rsquo;ll share the details with you once your order is ready to ship.'], b:[] },
+        a:['Orders are packed within 3�5 business days. After that, delivery time depends on the courier and your destination. We&rsquo;ll share the details with you once your order is ready to ship.'], b:[] },
       { q:'How much is shipping?', k:'shipping fee cost price rate how much',
-        a:['The shipping fee is calculated at checkout based on your delivery address:\n• Metro Manila &mdash; &#8369;80\n• Cavite, Rizal, Bulacan and other Luzon &mdash; &#8369;150\n• Visayas &mdash; &#8369;180\n• Mindanao &mdash; &#8369;200'], b:[] },
+        a:['The shipping fee is calculated at checkout based on your delivery address:\n� Metro Manila &mdash; &#8369;80\n� Cavite, Rizal, Bulacan and other Luzon &mdash; &#8369;150\n� Visayas &mdash; &#8369;180\n� Mindanao &mdash; &#8369;200'], b:[] },
       { q:'How can I track my order?', k:'track tracking status update where is parcel',
         a:['You can check your order on our Track my order page. If you need help finding an update, message us with your order details.'],
         b:[{l:'Track my order', url:TRACK_URL},{l:'Ask about my order', url:FB_URL}] }
@@ -344,7 +331,7 @@ var RETURN_POLICY = [
   'If your item arrives damaged or incorrect, please contact us within 7 days of delivery with your order number and photos or an unboxing video, and we&rsquo;ll help you with the next steps.'
 ];
 
-var FALLBACK = ['Hmm, we don&rsquo;t want to guess and give you the wrong information. Send us a message and our team will be happy to help. ✿'];
+var FALLBACK = ['Hmm, we don&rsquo;t want to guess and give you the wrong information. Send us a message and our team will be happy to help. ?'];
 
 /* ---------- ENGINE ---------- */
 var toggleBtn=document.getElementById('kmcToggleBtn');
@@ -425,7 +412,7 @@ function btn(label, cls, onClick){
 }
 function link(label, href){
   var el=document.createElement('a');
-  el.className='kmc-option-btn action';el.textContent=label+' →';el.href=href;
+  el.className='kmc-option-btn action';el.textContent=label+' ?';el.href=href;
   if(/^https?:/.test(href)){el.target='_blank';el.rel='noopener';}
   return el;
 }
@@ -437,8 +424,8 @@ function renderOptions(items){
 }
 function actionButton(b){
   if(b.url) return link(b.l,b.url);
-  if(b.go) return btn(b.l+' →','action',function(){goTo(b.go);});
-  if(b.cat) return btn(b.l+' →','action',function(){filterCollection(b.cat);});
+  if(b.go) return btn(b.l+' ?','action',function(){goTo(b.go);});
+  if(b.cat) return btn(b.l+' ?','action',function(){filterCollection(b.cat);});
   if(b.node) return btn(b.l,'action',function(){
     addUser(b.l);
     say(RETURN_POLICY,function(){renderOptions([link(MSG.l,MSG.url),backBtn()]);});
@@ -446,10 +433,10 @@ function actionButton(b){
 }
 
 /* ---------- FLOW ---------- */
-function backBtn(){return btn('← Back to topics','quiet',function(){addUser('Back to topics');showTopics();});}
+function backBtn(){return btn('? Back to topics','quiet',function(){addUser('Back to topics');showTopics();});}
 
 function showWelcome(){
-  say(['Hi, lovely! Welcome to AERA ✿',
+  say(['Hi, lovely! Welcome to AERA ?',
        'Looking for a new favorite, need help with an order, or curious about AERA Circle? Choose a topic below and we&rsquo;ll help you find your way.'],
       renderTopics);
 }
@@ -524,10 +511,4 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)clos
 })();
 })();
 </script>
-
-<script>
-
-<script>
-
 </body></html>
-

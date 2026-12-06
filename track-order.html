@@ -1,9 +1,9 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" href="images/favicon-website.png">
+<link rel="icon" type="image/png" href="images/aera-favicon-new.png">
 <title>Track Order | AERA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,23 +13,23 @@
   --brown:#384168;--brown-deep:#2a3152;--charcoal:#384168;
   --sans:"Instrument Sans","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 a{color:inherit;text-decoration:none}
 body{margin:0;background:var(--paper);font:16px/1.55 "DM Sans",sans-serif;color:var(--ink);overflow-x:hidden}
 
 /* TOPBAR */
-.topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:32px;padding:5px 52px;background:var(--ink);font-size:13px;font-weight:400;letter-spacing:-.01em;text-align:center;color:var(--cream)}
-.topbar a{display:inline-block;color:var(--cream)}.topbar a:hover{text-decoration:underline}
-.tb-close{position:absolute;right:clamp(12px,1.7vw,24px);top:50%;transform:translateY(-50%);width:28px;height:28px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--cream);cursor:pointer;display:grid;place-items:center;transition:background .2s}
-.tb-close:hover{background:rgba(240,237,232,.15)}.tb-close svg{width:14px;height:14px}
-@media(max-width:639px){.topbar{font-size:12.5px;padding:8px 44px}}
+.topbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:32px;padding:5px 1rem;background:var(--ink);font-size:13px;font-weight:400;letter-spacing:-.01em;text-align:center;color:var(--cream)}
+.topbar a{display:inline-block;color:var(--cream)}.topbar a:hover{text-decoration:none}
+
+
+@media(max-width:639px){.topbar{font-size:12.5px;padding:8px 1rem}}
 
 /* HEADER (same as index.html) */
 .topbar,.nav,.dropdown-panel,.m-menu,.cart-drawer{font-family:var(--sans)}
-.nav-holder{position:relative;height:68px}
 .logo{display:block;width:60px;height:auto}
 .nav .logo,.m-menu .logo{filter:brightness(0) saturate(100%) invert(25%) sepia(40%) saturate(600%) hue-rotate(200deg) brightness(80%) contrast(95%)}
-.nav{position:absolute;z-index:500;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(16px,2.5vw,40px);height:68px;pointer-events:none}
-.nav.sticky{position:fixed;background:rgba(253,248,243,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(42,49,82,.1);box-shadow:0 2px 12px rgba(42,49,82,.06)}
+.nav{position:fixed;z-index:500;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(16px,2.5vw,40px);height:68px;pointer-events:none}
+.nav.sticky{background:rgba(253,248,243,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(42,49,82,.1);box-shadow:0 2px 12px rgba(42,49,82,.06)}
 .nav-logo-wrap{pointer-events:auto;justify-self:start}
 .nav-links-center{pointer-events:auto;display:flex;align-items:center;gap:clamp(16px,2.5vw,36px);font-size:.875rem;color:var(--brown)}
 .nav-links-center a{font-weight:400;opacity:1;letter-spacing:.03em;transition:opacity .2s}
@@ -43,12 +43,12 @@ body{margin:0;background:var(--paper);font:16px/1.55 "DM Sans",sans-serif;color:
 .nav-icons-right{pointer-events:auto;justify-self:end;display:flex;align-items:center;gap:10px}
 .nav-icon-btn{width:36px;height:36px;border-radius:50%;border:1px solid rgba(56,65,104,.08);background:rgba(253,248,243,.7);display:grid;place-items:center;cursor:pointer;transition:background .2s;backdrop-filter:blur(4px);color:var(--brown);padding:0}
 .nav-icon-btn:hover{background:#fdf8f3}
-.nav-dropdown{display:flex;align-items:center;height:68px}
-.dropdown-panel{display:grid;position:absolute;top:100%;left:50%;margin-top:6px;width:min(860px,90vw);background:#fdf8f3;border-radius:16px;box-shadow:0 8px 40px rgba(42,49,82,.14);padding:2rem;grid-template-columns:repeat(4,1fr);gap:1.5rem;z-index:600;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-8px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s}
-.dropdown-panel::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
-.nav-dropdown:hover .dropdown-panel,.nav-dropdown:focus-within .dropdown-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0);transition:opacity .22s ease,transform .22s ease,visibility 0s}
+.nav-dropdown{position:relative;display:flex;align-items:center;height:auto}
+.dropdown-panel{display:grid;position:fixed;top:var(--nav-bottom,88px);left:50%;width:min(860px,90vw);background:#fdf8f3;border-radius:16px;box-shadow:0 8px 40px rgba(42,49,82,.14);padding:2rem;grid-template-columns:repeat(4,1fr);gap:1.5rem;z-index:600;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(-50%) translateY(-8px);transition:opacity .22s ease,transform .22s ease,visibility 0s linear .22s}
+.dropdown-panel::before{content:"";position:absolute;left:0;right:0;top:-20px;height:20px}
+.nav-dropdown:hover .dropdown-panel,.nav-dropdown:focus-within .dropdown-panel{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);transition:opacity .22s ease,transform .22s ease,visibility 0s}
 .dropdown-heading{margin:0 0 .75rem;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(56,65,104,.55)}
-.dropdown-panel a{display:block;font-size:.875rem;color:var(--brown);padding:.3rem 0;transition:opacity .15s}
+.dropdown-panel a{display:block;font-size:.875rem;font-weight:400;color:var(--brown);padding:.3rem 0;transition:opacity .15s}
 .dropdown-panel a:hover{opacity:.5}
 .dropdown-featured .dropdown-sub{margin:0 0 1rem;font-size:.8125rem;color:rgba(56,65,104,.65);line-height:1.5}
 .dropdown-cta{display:inline-flex !important;align-items:center;height:36px;padding:0 1.25rem !important;background:var(--brown);color:#fff !important;border-radius:9999px;font-size:.8125rem !important;font-weight:500;transition:background .2s !important}
@@ -56,7 +56,7 @@ body{margin:0;background:var(--paper);font:16px/1.55 "DM Sans",sans-serif;color:
 .cart-btn{position:relative}
 .cart-count{position:absolute;top:-4px;right:-4px;width:15px;height:15px;border-radius:50%;background:var(--brown);color:#fff;font-size:9px;font-weight:700;display:grid;place-items:center;line-height:1}
 .m-burger,.m-menu{display:none}
-@media(max-width:1023px){
+@media(max-width:1024px){
 .nav{grid-template-columns:1fr auto}.nav-links-center{display:none}
 .m-burger{display:grid;width:36px;height:36px;border-radius:50%;border:1px solid rgba(56,65,104,.08);background:rgba(253,248,243,.7);place-items:center;cursor:pointer;color:var(--brown);padding:0}
 .m-menu{position:fixed;inset:0;z-index:800;background:#fdf8f3;padding:0 1.5rem 2rem;flex-direction:column;overflow-y:auto;display:flex;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s}
@@ -142,72 +142,14 @@ h1{font:600 clamp(2.3rem,6vw,4.2rem)/.98 Urbanist,sans-serif;letter-spacing:-.04
   .device-order{align-items:flex-start;flex-direction:column}
   .device-order button{align-self:stretch;text-align:center}
 }
+.dd-accordion{border:none;background:none;padding:0;margin:0 0 .2rem}.dd-accordion summary{font-size:.75rem;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--brown);cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid rgba(56,65,104,.08)}.dd-accordion summary::-webkit-details-marker{display:none}.dd-accordion summary::after{content:'';display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);transition:transform .18s;margin-top:-3px;flex-shrink:0}.dd-accordion[open] summary::after{transform:rotate(-135deg);margin-top:3px}.dd-accordion-body{padding:.3rem 0 .2rem .5rem;display:grid;gap:.05rem}
+.dropdown-col{overflow:visible}.dropdown-col-scroll{max-height:calc(100vh - 160px);overflow-y:auto;overflow-x:visible;scrollbar-width:thin;scrollbar-color:rgba(56,65,104,.2) transparent;padding-right:4px}.dropdown-col-scroll::-webkit-scrollbar{width:4px}.dropdown-col-scroll::-webkit-scrollbar-thumb{background:rgba(56,65,104,.2);border-radius:4px}.dropdown-panel{overflow:visible}
 </style>
 </head>
 <body>
 
-<div class="topbar" id="topbar">
-  <a href="shop.html" id="topbar_text" style="visibility:hidden">Bloom is here: our garden-party launch collection</a>
-  <button class="tb-close" id="tbClose" type="button" aria-label="Close announcement"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-</div>
-
-<div class="nav-holder" id="navHolder">
-  <header class="nav" id="mainNav">
-    <div class="nav-logo-wrap">
-      <a href="index.html" aria-label="AERA home"><img src="images/aera-logo-black.png" class="logo" alt="AERA"></a>
-    </div>
-    <nav class="nav-links-center">
-      <a href="index.html" data-text="Home">Home</a>
-      <div class="nav-dropdown">
-        <a href="shop.html" class="dd" data-text="Shop">Shop</a>
-        <div class="dropdown-panel">
-          <div class="dropdown-col">
-            <p class="dropdown-heading">Hair &amp; Body Mists</p>
-            <a href="shop.html#mist" onclick="try{sessionStorage.setItem('aera-shop-filter','mist')}catch(e){}">No Fixed Plans</a>
-            <a href="shop.html#mist" onclick="try{sessionStorage.setItem('aera-shop-filter','mist')}catch(e){}">White Shirt</a>
-            <a href="shop.html#mist" onclick="try{sessionStorage.setItem('aera-shop-filter','mist')}catch(e){}">First Flowers</a>
-            <a href="shop.html#mist" onclick="try{sessionStorage.setItem('aera-shop-filter','mist')}catch(e){}">Open Windows</a>
-            <a href="shop.html#mist" onclick="try{sessionStorage.setItem('aera-shop-filter','mist')}catch(e){}">After Hours</a>
-          </div>
-          <div class="dropdown-col">
-            <p class="dropdown-heading">Soaps</p>
-            <a href="shop.html#soap" onclick="try{sessionStorage.setItem('aera-shop-filter','soap')}catch(e){}">Tea Tree Soap</a>
-            <a href="shop.html#soap" onclick="try{sessionStorage.setItem('aera-shop-filter','soap')}catch(e){}">Triple Whitening Soap</a>
-          </div>
-          <div class="dropdown-col">
-            <p class="dropdown-heading">Body Serum</p>
-            <a href="shop.html#serum" onclick="try{sessionStorage.setItem('aera-shop-filter','serum')}catch(e){}">Second Skin Body Serum</a>
-          </div>
-          <div class="dropdown-col dropdown-featured">
-            <p class="dropdown-heading">Featured</p>
-            <p class="dropdown-sub">New arrivals and bestsellers from AERA.</p>
-            <a href="shop.html" class="dropdown-cta">Shop All</a>
-          </div>
-        </div>
-      </div>
-      <a href="about.html" data-text="About Us">About Us</a>
-      <a href="blog.html" data-text="Blog">Blog</a>
-      <a href="track-order.html" data-text="Track my order">Track my order</a>
-      <div class="nav-dropdown">
-        <a href="circle.html" class="dd" data-text="AERA Circle">AERA Circle</a>
-        <div class="dropdown-panel" style="grid-template-columns:repeat(3,1fr)">
-          <div class="dropdown-col"><p class="dropdown-heading">Reseller Program</p><a href="circle.html#tiers">Program tiers</a><a href="circle.html#tiers">Discount structure</a><a href="reseller-terms.html">Terms &amp; conditions</a></div>
-          <div class="dropdown-col"><p class="dropdown-heading">Get Started</p><a href="reseller-apply.html">Apply now</a><a href="reseller.html">Reseller portal login</a><a href="track-order.html#contact">Contact us</a></div>
-          <div class="dropdown-col dropdown-featured"><p class="dropdown-heading">Join AERA Circle</p><p class="dropdown-sub">Become an AERA reseller and share our products with your community.</p><a href="reseller-apply.html" class="dropdown-cta">Apply to join</a></div>
-        </div>
-      </div>
-    </nav>
-    <div class="nav-icons-right">
-      <button class="nav-icon-btn" aria-label="Search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-      </button>
-      <button class="nav-icon-btn cart-btn" aria-label="Shopping bag">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-        <span class="cart-count">0</span>
-      </button>
-    </div>
-  </header>
-</div>
+<script src="nav-loader.js"></script>
+<div id="topbar-placeholder"></div><div id="nav-placeholder"></div>
 
 <div class="cart-overlay" id="cartOverlay"></div>
 <div class="cart-drawer" id="cartDrawer" role="dialog" aria-label="Shopping cart" aria-modal="true"><div class="cart-drawer-head"><h3>Your Bag <span class="cart-count-label">(0)</span></h3><button class="cart-close" id="cartClose" aria-label="Close cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
@@ -235,23 +177,46 @@ h1{font:600 clamp(2.3rem,6vw,4.2rem)/.98 Urbanist,sans-serif;letter-spacing:-.04
 <div class="srch-overlay" id="srchOverlay" aria-hidden="true"><div class="srch-box" role="dialog" aria-modal="true" aria-label="Search products"><div class="srch-row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="srchInput" type="search" placeholder="Search products" autocomplete="off" aria-label="Search products"><button class="srch-x" id="srchClose" type="button" aria-label="Close search">&times;</button></div><ul class="srch-list" id="srchList"></ul></div></div>
 <script>
 (function(){
-var so=document.getElementById("srchOverlay"),si=document.getElementById("srchInput"),sl=document.getElementById("srchList");
+/* search - define early so nav-loader can wire it */
 var SUPA_URL_S='https://vhyveinrqamzycixhjsu.supabase.co',SUPA_KEY_S='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZoeXZlaW5ycWFtenljaXhoanN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzNDk3ODUsImV4cCI6MjEwODkyNTc4NX0.dQDb_5JD7ZUstWoOMdeDWVOynQ_ut9_mNu8yCO5XmPE';
 if(!window.AERA_PRODUCTS){fetch(SUPA_URL_S+'/rest/v1/products?select=*&active=eq.true&order=created_at.asc',{headers:{'apikey':SUPA_KEY_S,'Authorization':'Bearer '+SUPA_KEY_S}}).then(function(r){return r.json();}).then(function(d){if(Array.isArray(d))window.AERA_PRODUCTS=d;}).catch(function(){});}
 var CATN_S={mist:'Hair & Body Mist',soap:'Soap',serum:'Body Serum'};
-function rs(q){q=q.trim().toLowerCase();sl.innerHTML="";var n=0;(window.AERA_PRODUCTS||[]).forEach(function(p){var tag=p.tag||(CATN_S[p.category]||p.category||'')+(p.size?' · '+p.size:'');var price=p.price?'&#8369;'+Number(p.price).toLocaleString('en-PH'):'';if(q&&(p.name+' '+tag).toLowerCase().indexOf(q)<0)return;n++;
-var li=document.createElement("li"),b=document.createElement("button");b.type="button";var im=document.createElement("img");im.src=p.img||'';im.alt="";
-var sp=document.createElement("span"),b1=document.createElement("b"),s1=document.createElement("small");b1.textContent=p.name;s1.textContent=tag;sp.appendChild(b1);sp.appendChild(s1);
-var em=document.createElement("em");em.textContent=price;b.appendChild(im);b.appendChild(sp);b.appendChild(em);
-b.addEventListener("click",function(){cs();location.href="product.html?p="+p.id});
-li.appendChild(b);sl.appendChild(li)});if(!n){var d=document.createElement("li");d.className="srch-empty";d.textContent="No products found.";sl.appendChild(d)}}
-function os(){rs("");si.value="";so.classList.add("open");so.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";setTimeout(function(){si.focus()},50)}
-function cs(){so.classList.remove("open");so.setAttribute("aria-hidden","true");document.body.style.overflow=""}
-document.querySelector('.nav-icon-btn[aria-label="Search"]').addEventListener("click",os);
-si.addEventListener("input",function(){rs(si.value)});
-document.getElementById("srchClose").addEventListener("click",cs);
-so.addEventListener("click",function(e){if(e.target===so)cs()});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
+function rs(q){
+  var so=document.getElementById("srchOverlay"),sl=document.getElementById("srchList");
+  q=q.trim().toLowerCase();sl.innerHTML="";var n=0;
+  (window.AERA_PRODUCTS||[]).forEach(function(p){
+    var tag=p.tag||(CATN_S[p.category]||p.category||'')+(p.size?' · '+p.size:'');
+    var price=p.price?'&#8369;'+Number(p.price).toLocaleString('en-PH'):'';
+    if(q&&(p.name+' '+tag).toLowerCase().indexOf(q)<0)return;n++;
+    var li=document.createElement("li"),b=document.createElement("button");b.type="button";
+    var im=document.createElement("img");im.src=p.img||'';im.alt="";
+    var sp=document.createElement("span"),b1=document.createElement("b"),s1=document.createElement("small");
+    b1.textContent=p.name;tag=tag.replace(/\u00b7/g,'·').replace(/�/g,'·');s1.innerHTML=tag;sp.appendChild(b1);sp.appendChild(s1);
+    var em=document.createElement("em");em.innerHTML=price;
+    b.appendChild(im);b.appendChild(sp);b.appendChild(em);
+    b.addEventListener("click",function(){cs();location.href="product.html?p="+p.id});
+    li.appendChild(b);sl.appendChild(li);
+  });
+  if(!n){var d=document.createElement("li");d.className="srch-empty";d.textContent="No products found.";sl.appendChild(d)}
+}
+function os(){
+  var so=document.getElementById("srchOverlay"),si=document.getElementById("srchInput");
+  rs("");si.value="";so.classList.add("open");so.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";setTimeout(function(){si.focus()},50);
+}
+function cs(){
+  var so=document.getElementById("srchOverlay");
+  so.classList.remove("open");so.setAttribute("aria-hidden","true");document.body.style.overflow="";
+}
+window._searchOpen=os;
+
+/* wire search events after DOM ready */
+document.addEventListener('DOMContentLoaded',function(){
+  var si=document.getElementById("srchInput");
+  si.addEventListener("input",function(){rs(si.value)});
+  document.getElementById("srchClose").addEventListener("click",cs);
+  document.getElementById("srchOverlay").addEventListener("click",function(e){if(e.target.id==="srchOverlay")cs()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
+});
 })();
 </script>
 
@@ -311,7 +276,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
 
       <div id="courierBox" style="display:none;background:#f3f6fc;border:1px solid #d4e0f5;border-radius:12px;padding:14px 18px;margin:20px 0">
         <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:4px">
-          <span style="font-size:1.15rem">ðŸšš</span>
+          <span style="font-size:1.15rem">🚚</span>
           <strong style="font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:#1e40af">Courier &amp; Delivery Reference</strong>
         </div>
         <div id="courierText" style="font-size:1rem;color:#1e293b;font-weight:600"></div>
@@ -328,9 +293,11 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
       <div id="costBreakdown" style="border-top:1px solid rgba(56,65,104,.12);margin-top:12px;padding-top:10px;font-size:.875rem">
         <div style="display:flex;justify-content:space-between;padding:3px 0;color:rgba(56,65,104,.7)"><span>Items Subtotal</span><span id="subtotal"></span></div>
         <div id="vatRow" style="display:none;justify-content:space-between;padding:3px 0;color:rgba(56,65,104,.7)"><span>12% VAT (incl.)</span><span id="vatAmount"></span></div>
+        <div id="discountRow" style="display:none;justify-content:space-between;padding:3px 0;color:#2f6b3f"><span id="discountLabel">Discount</span><span id="discountAmt"></span></div>
         <div style="display:flex;justify-content:space-between;padding:3px 0;color:rgba(56,65,104,.7)"><span>Shipping (<span id="shippingArea">Standard</span>)</span><span id="shippingFee"></span></div>
       </div>
       <div class="total"><span>Total Paid</span><span id="total"></span></div>
+      <p style="font-size:.75rem;color:#2f6b3f;margin:.6rem 0 0;line-height:1.5">🏷️ Discount codes applied at checkout are already reflected in the Total Paid amount.</p>
     </div>
   </section>
 </main>
@@ -345,25 +312,17 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
   var STEPS = ['order_received', 'processing', 'packed', 'shipped', 'delivered'];
 
   var $ = function(id){ return document.getElementById(id); };
-  var tb = $('topbar');
-  if(tb){
-    if(localStorage.getItem('aera-topbar-closed') === '1') tb.style.display = 'none';
-    var tbc = $('tbClose');
-    if(tbc) tbc.addEventListener('click', function(){ tb.style.display = 'none'; localStorage.setItem('aera-topbar-closed', '1'); });
-    window.addEventListener('storage', function(e){ if(e.key === 'aera-topbar-closed') tb.style.display = e.newValue === '1' ? 'none' : ''; });
-  }
-  fetch(U + '/rest/v1/site_content?select=key,value&key=in.(topbar_text,topbar_active,theme_primary,theme_deep)', {headers:{'apikey':K,'Authorization':'Bearer '+K}})
+
+  fetch(U + '/rest/v1/site_content?select=key,value&key=in.(theme_primary,theme_deep)', {headers:{'apikey':K,'Authorization':'Bearer '+K}})
   .then(function(r){ return r.json(); })
   .then(function(rows){
     if(!Array.isArray(rows)) return;
     var root = document.documentElement;
     rows.forEach(function(row){
-      if(row.key === 'topbar_active' && row.value === 'false') tb.style.display = 'none';
-      if(row.key === 'topbar_text'){ var a = tb.querySelector('a'); if(a){ a.textContent = row.value; a.style.visibility=''; } }
       if(row.key === 'theme_primary' && row.value){ root.style.setProperty('--brown', row.value); root.style.setProperty('--charcoal', row.value); root.style.setProperty('--ink', row.value); }
       if(row.key === 'theme_deep' && row.value){ root.style.setProperty('--brown-deep', row.value); root.style.setProperty('--deep', row.value); }
     });
-  }).catch(function(){ var a=tb.querySelector('a'); if(a) a.style.visibility=''; });
+  }).catch(function(){});
 
   var label = function(s){
     return String(s || 'order_received').replace(/_/g, ' ').replace(/\b\w/g, function(c){ return c.toUpperCase(); });
@@ -394,7 +353,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
       var st = label(o.status || 'order_received');
       var tot = peso(o.total || 0);
       return '<div class="device-order">' +
-        '<div><strong>' + id + '</strong><small>' + st + ' · ' + tot + '</small></div>' +
+        '<div><strong>' + id + '</strong><small>' + st + ' &middot; ' + tot + '</small></div>' +
         '<button type="button" data-order-index="' + i + '">View status</button>' +
       '</div>';
     }).join('');
@@ -426,7 +385,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
     $('result').classList.remove('show');
     if($('trackSkeleton')) $('trackSkeleton').classList.add('show');
     button.disabled = true;
-    button.textContent = 'Looking up order&hellip;';
+    button.textContent = 'Looking up order…';
 
     fetch(API, {
       method: 'POST',
@@ -502,15 +461,30 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
       }).join('');
 
       var sub = Number(o.subtotal || 0), vat = Number(o.vat_amount || 0), ship = Number(o.shipping || 0);
+      /* fallback: compute subtotal from items if not stored */
+      if(!sub && o.items && o.items.length){
+        sub = o.items.reduce(function(s, item){ return s + (Number(item.price)||0) * (Number(item.qty)||1); }, 0);
+        sub = Math.round(sub * 100) / 100;
+      }
       var area = o.province || 'Standard';
-      if($('subtotal')) $('subtotal').textContent = peso(sub);
+      if($('subtotal')) $('subtotal').innerHTML = peso(sub);
       if($('vatRow')){
-        if(vat > 0){ $('vatRow').style.display = 'flex'; $('vatAmount').textContent = peso(vat); }
+        if(vat > 0){ $('vatRow').style.display = 'flex'; $('vatAmount').innerHTML = peso(vat); }
         else $('vatRow').style.display = 'none';
       }
+      var disc = Number(o.discount_amount || 0);
+      if($('discountRow')){
+        if(disc > 0){
+          $('discountRow').style.display = 'flex';
+          $('discountLabel').textContent = 'Discount' + (o.discount_code ? ' (' + o.discount_code + ')' : '');
+          $('discountAmt').innerHTML = '-' + peso(disc);
+        } else {
+          $('discountRow').style.display = 'none';
+        }
+      }
       if($('shippingArea')) $('shippingArea').textContent = area;
-      if($('shippingFee')) $('shippingFee').textContent = ship === 0 ? 'Free' : peso(ship);
-      $('total').textContent = peso(o.total);
+      if($('shippingFee')) $('shippingFee').innerHTML = ship === 0 ? 'Free' : peso(ship);
+      $('total').innerHTML = peso(o.total);
       $('result').classList.add('show');
       setTimeout(function(){
         $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -545,22 +519,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
 
 <script>
 (function(){
-  /* Sticky nav */
-  var nav = document.getElementById('mainNav');
-  var holder = document.getElementById('navHolder');
-  function updateNav(){
-    var top = holder ? holder.getBoundingClientRect().top : 0;
-    nav.classList.toggle('sticky', top <= 0);
-  }
-  window.addEventListener('scroll', updateNav, {passive:true});
-  window.addEventListener('resize', updateNav);
-  updateNav();
+  /* Nav is now handled by nav-loader.js */
 
-  /* Active link */
-  var p = location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav-links-center a.dd, .nav-links-center > a').forEach(function(a){
-    if(a.getAttribute('href') === p) a.classList.add('active');
-  });
 
   /* Cart drawer */
   var items = [];
@@ -568,7 +528,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
   var cd = document.getElementById('cartDrawer'), co = document.getElementById('cartOverlay');
   function openCart(){ cd.classList.add('open'); co.classList.add('open'); document.body.style.overflow = 'hidden'; }
   function closeCart(){ cd.classList.remove('open'); co.classList.remove('open'); document.body.style.overflow = ''; }
-  document.querySelector('.cart-btn').addEventListener('click', function(e){ e.preventDefault(); openCart(); });
+  window.openCart=openCart;
+  /* cart button wiring handled by nav-loader.js */
   document.getElementById('cartClose').addEventListener('click', closeCart);
   co.addEventListener('click', closeCart);
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeCart(); });
@@ -634,57 +595,6 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")cs()});
   menu.addEventListener('click', function(e){ if(e.target.closest('a')) setOpen(false); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') setOpen(false); });
   window.addEventListener('resize', function(){ if(window.innerWidth >= 1024) setOpen(false); });
-})();
-</script>
-<script>
-/* Dynamic Shop Dropdown - Load products from Supabase */
-(function(){
-  var SUPA_URL='https://vhyveinrqamzycixhjsu.supabase.co';
-  var SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZoeXZlaW5ycWFtenljaXhoanN1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMzNDk3ODUsImV4cCI6MjEwODkyNTc4NX0.dQDb_5JD7ZUstWoOMdeDWVOynQ_ut9_mNu8yCO5XmPE';
-  
-  fetch(SUPA_URL+'/rest/v1/products?select=id,name,category&active=eq.true&order=created_at.asc',{
-    headers:{'apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY}
-  })
-  .then(function(r){return r.json();})
-  .then(function(data){
-    var mists = data.filter(function(p){ return p.category === 'mist'; });
-    var soaps = data.filter(function(p){ return p.category === 'soap'; });
-    var serums = data.filter(function(p){ return p.category === 'serum'; });
-    
-    var dropdownPanel = document.querySelector('.nav-dropdown .dropdown-panel');
-    if(!dropdownPanel) return;
-    
-    var html = '';
-    
-    if(mists.length > 0){
-      html += '<div class="dropdown-col"><p class="dropdown-heading">Hair &amp; Body Mists</p>';
-      mists.forEach(function(p){
-        html += '<a href="product.html?p='+p.id+'">'+p.name+'</a>';
-      });
-      html += '</div>';
-    }
-    
-    if(soaps.length > 0){
-      html += '<div class="dropdown-col"><p class="dropdown-heading">Soaps</p>';
-      soaps.forEach(function(p){
-        html += '<a href="product.html?p='+p.id+'">'+p.name+'</a>';
-      });
-      html += '</div>';
-    }
-    
-    if(serums.length > 0){
-      html += '<div class="dropdown-col"><p class="dropdown-heading">Body Serum</p>';
-      serums.forEach(function(p){
-        html += '<a href="product.html?p='+p.id+'">'+p.name+'</a>';
-      });
-      html += '</div>';
-    }
-    
-    html += '<div class="dropdown-col dropdown-featured"><p class="dropdown-heading">Featured</p><p class="dropdown-sub">New arrivals and bestsellers from AERA.</p><a href="shop.html" class="dropdown-cta">Shop All</a></div>';
-    
-    dropdownPanel.innerHTML = html;
-  })
-  .catch(function(){});
 })();
 </script>
 <!-- ============================================================
@@ -814,7 +724,7 @@ var TOPICS = [
   { id:'products', label:'Explore our products', intro:'What would you like to know about our products?',
     qs:[
       { q:'What products does AERA offer?', k:'collection items catalog sell mist serum soap',
-        a:['A little something for your everyday rituals. ✿ Our collection includes five Hair & Body Mists, a Body Serum and two soaps. Explore the collection to find your next favorite.'],
+        a:['A little something for your everyday rituals. ? Our collection includes five Hair & Body Mists, a Body Serum and two soaps. Explore the collection to find your next favorite.'],
         b:[{l:'Explore the collection', go:'#collection'}] },
       { q:'How do I choose a scent?', k:'scent smell fragrance choose pick recommend which',
         a:['Looking for a new favorite? Each of our five mists has its own personality. Visit the collection to explore them, or message us if you&rsquo;d like a little help choosing.'],
@@ -847,9 +757,9 @@ var TOPICS = [
         a:['We currently deliver nationwide. If you&rsquo;re unsure whether we can reach you, send us a message and we&rsquo;ll check.'],
         b:[{l:'Message us directly', url:FB_URL}] },
       { q:'How long will delivery take?', k:'long days time arrive when dispatch courier',
-        a:['Orders are packed within 3–5 business days. After that, delivery time depends on the courier and your destination. We&rsquo;ll share the details with you once your order is ready to ship.'], b:[] },
+        a:['Orders are packed within 3?5 business days. After that, delivery time depends on the courier and your destination. We&rsquo;ll share the details with you once your order is ready to ship.'], b:[] },
       { q:'How much is shipping?', k:'shipping fee cost price rate how much',
-        a:['The shipping fee is calculated at checkout based on your delivery address:\n• Metro Manila &mdash; &#8369;80\n• Cavite, Rizal, Bulacan and other Luzon &mdash; &#8369;150\n• Visayas &mdash; &#8369;180\n• Mindanao &mdash; &#8369;200'], b:[] },
+        a:['The shipping fee is calculated at checkout based on your delivery address:\n? Metro Manila &mdash; &#8369;80\n? Cavite, Rizal, Bulacan and other Luzon &mdash; &#8369;150\n? Visayas &mdash; &#8369;180\n? Mindanao &mdash; &#8369;200'], b:[] },
       { q:'How can I track my order?', k:'track tracking status update where is parcel',
         a:['You can check your order on our Track my order page. If you need help finding an update, message us with your order details.'],
         b:[{l:'Track my order', url:TRACK_URL},{l:'Ask about my order', url:FB_URL}] }
@@ -888,7 +798,7 @@ var RETURN_POLICY = [
   'If your item arrives damaged or incorrect, please contact us within 7 days of delivery with your order number and photos or an unboxing video, and we&rsquo;ll help you with the next steps.'
 ];
 
-var FALLBACK = ['Hmm, we don&rsquo;t want to guess and give you the wrong information. Send us a message and our team will be happy to help. ✿'];
+var FALLBACK = ['Hmm, we don&rsquo;t want to guess and give you the wrong information. Send us a message and our team will be happy to help. ?'];
 
 /* ---------- ENGINE ---------- */
 var toggleBtn=document.getElementById('kmcToggleBtn');
@@ -969,7 +879,7 @@ function btn(label, cls, onClick){
 }
 function link(label, href){
   var el=document.createElement('a');
-  el.className='kmc-option-btn action';el.textContent=label+' →';el.href=href;
+  el.className='kmc-option-btn action';el.textContent=label+' ?';el.href=href;
   if(/^https?:/.test(href)){el.target='_blank';el.rel='noopener';}
   return el;
 }
@@ -981,8 +891,8 @@ function renderOptions(items){
 }
 function actionButton(b){
   if(b.url) return link(b.l,b.url);
-  if(b.go) return btn(b.l+' →','action',function(){goTo(b.go);});
-  if(b.cat) return btn(b.l+' →','action',function(){filterCollection(b.cat);});
+  if(b.go) return btn(b.l+' ?','action',function(){goTo(b.go);});
+  if(b.cat) return btn(b.l+' ?','action',function(){filterCollection(b.cat);});
   if(b.node) return btn(b.l,'action',function(){
     addUser(b.l);
     say(RETURN_POLICY,function(){renderOptions([link(MSG.l,MSG.url),backBtn()]);});
@@ -990,10 +900,10 @@ function actionButton(b){
 }
 
 /* ---------- FLOW ---------- */
-function backBtn(){return btn('← Back to topics','quiet',function(){addUser('Back to topics');showTopics();});}
+function backBtn(){return btn('? Back to topics','quiet',function(){addUser('Back to topics');showTopics();});}
 
 function showWelcome(){
-  say(['Hi, lovely! Welcome to AERA ✿',
+  say(['Hi, lovely! Welcome to AERA ?',
        'Looking for a new favorite, need help with an order, or curious about AERA Circle? Choose a topic below and we&rsquo;ll help you find your way.'],
       renderTopics);
 }

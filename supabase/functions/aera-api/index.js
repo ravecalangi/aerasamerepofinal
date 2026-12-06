@@ -1,3 +1,4 @@
+﻿// @ts-nocheck
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const baseHeaders = {
@@ -92,7 +93,7 @@ function getSiteUrl() {
   return Deno.env.get("PUBLIC_SITE_URL") || "https://ravecalangi.github.io/area-new/";
 }
 
-function renderOrderConfirmationEmail({ customerName, orderNumber, orderDate, items, subtotal, shipping, vatAmount, vatRate, total, deliveryArea, trackUrl }) {
+function renderOrderConfirmationEmail({ customerName, orderNumber, orderDate, items, subtotal, shipping, vatAmount, vatRate, total, deliveryArea, trackUrl, discountCode, discountAmount }) {
   const itemsRows = items.map((item) => `
     <tr>
       <td style="padding: 16px 0; vertical-align: top;">
@@ -224,6 +225,11 @@ function renderOrderConfirmationEmail({ customerName, orderNumber, orderDate, it
                   <td colspan="2" class="text-muted" style="padding: 4px 0; font-size: 14px; color: #6a7499;">Shipping (${escapeHtml(deliveryArea || "Standard")})</td>
                   <td style="padding: 4px 0; text-align: right; font-size: 14px; color: #242b4b; font-weight: 500;">₱${shipping.toLocaleString("en-PH", { minimumFractionDigits: 2 })}</td>
                 </tr>
+                ${discountAmount > 0 ? `
+                <tr>
+                  <td colspan="2" class="text-muted" style="padding: 4px 0; font-size: 14px; color: #2f6b3f;">Discount${discountCode ? ' (' + escapeHtml(discountCode) + ')' : ''}</td>
+                  <td style="padding: 4px 0; text-align: right; font-size: 14px; color: #2f6b3f; font-weight: 500;">-₱${Number(discountAmount).toLocaleString("en-PH", { minimumFractionDigits: 2 })}</td>
+                </tr>` : ""}
                 <tr>
                   <td colspan="3" class="divider" style="border-bottom: 1px solid rgba(56, 65, 104, 0.14); padding-top: 10px; font-size: 0; line-height: 0; height: 1px;">&nbsp;</td>
                 </tr>
@@ -577,7 +583,51 @@ Deno.serve(async (req) => {
       const vatRate = 12;
       const netSubtotal = Math.round((calculatedSubtotal / (1 + vatRate / 100)) * 100) / 100;
       const vatAmount = Math.round((calculatedSubtotal - netSubtotal) * 100) / 100;
-      const total = calculatedSubtotal + validatedShipping;
+
+      // ── DISCOUNT CODE VALIDATION ──
+      let discountCode = null;
+      let discountAmount = 0;
+      const rawCode = clean(body.discountCode, 60).toUpperCase().replace(/\s/g, "");
+      if (rawCode) {
+        const { data: codeRow } = await db.from("discount_codes")
+          .select("*")
+          .eq("code", rawCode)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (codeRow) {
+          // Check expiry
+          const expired = codeRow.expires_at && new Date(codeRow.expires_at) < new Date();
+          // Check max uses
+          const maxed = codeRow.max_uses > 0 && codeRow.used_count >= codeRow.max_uses;
+          // Check min order
+          const belowMin = codeRow.min_order > 0 && calculatedSubtotal < codeRow.min_order;
+          // Check per-email one-time use (for newsletter codes)
+          let emailUsed = false;
+          if (codeRow.once_per_email) {
+            const customerEmail = clean(customer.email, 254).toLowerCase();
+            const { data: usageRow } = await db.from("discount_code_usage")
+              .select("id")
+              .eq("code", rawCode)
+              .eq("customer_email", customerEmail)
+              .maybeSingle();
+            emailUsed = !!usageRow;
+          }
+
+          if (!expired && !maxed && !belowMin && !emailUsed) {
+            discountCode = rawCode;
+            if (codeRow.type === "fixed") {
+              discountAmount = Math.min(Number(codeRow.value) || 0, calculatedSubtotal);
+            } else {
+              discountAmount = Math.round(calculatedSubtotal * ((Number(codeRow.value) || 0) / 100) * 100) / 100;
+            }
+            discountAmount = Math.round(discountAmount * 100) / 100;
+          }
+        }
+      }
+
+      const discountedSubtotal = Math.max(0, Math.round((calculatedSubtotal - discountAmount) * 100) / 100);
+      const total = discountedSubtotal + validatedShipping;
 
       const orderNumber = `AERA-${new Date().getUTCFullYear()}-${crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase()}`;
       const trackingToken = crypto.randomUUID() + crypto.randomUUID();
@@ -611,6 +661,8 @@ Deno.serve(async (req) => {
         delivery_notes: clean(delivery.note, 500),
         items: verifiedItems,
         subtotal: calculatedSubtotal,
+        discount_code: discountCode,
+        discount_amount: discountAmount,
         shipping: validatedShipping,
         vat_rate: vatRate,
         vat_amount: vatAmount,
@@ -622,6 +674,65 @@ Deno.serve(async (req) => {
         status_updated_at: new Date().toISOString()
       }).select("id,order_number,created_at,total,status").single();
       if (error) throw error;
+
+      // Record discount code usage
+      if (discountCode) {
+        // Increment used_count via RPC or fallback to manual update
+        try {
+          const { error: rpcError } = await db.rpc("increment_discount_used_count", { p_code: discountCode });
+          if (rpcError) {
+            // Fallback: manual increment
+            const { data: dc } = await db.from("discount_codes").select("used_count").eq("code", discountCode).single();
+            if (dc) {
+              await db.from("discount_codes").update({ used_count: (dc.used_count || 0) + 1 }).eq("code", discountCode);
+            }
+          }
+        } catch (err) {
+          console.error("Discount code increment failed:", err);
+        }
+        // Record per-email usage (skip for reseller codes)
+        const { data: usedCodeRow } = await db.from("discount_codes").select("source,reseller_id").eq("code", discountCode).maybeSingle();
+        const isResellerUsage = usedCodeRow?.source === "reseller" && usedCodeRow?.reseller_id;
+        if (!isResellerUsage) {
+          const customerEmailLower = clean(customer.email, 254).toLowerCase();
+          try {
+            await db.from("discount_code_usage").insert({
+              code: discountCode,
+              customer_email: customerEmailLower,
+              order_number: orderNumber
+            });
+          } catch (err) {
+            console.error("Discount usage log failed:", err);
+          }
+        }
+        /* Deduct from reseller balance (remaining to consume) */
+        if (isResellerUsage) {
+          try {
+            const { data: rb } = await db.from("reseller_balances").select("balance,monthly_spent,monthly_reset_date").eq("reseller_id", usedCodeRow.reseller_id).maybeSingle();
+            const currentMonthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+            const needsReset = rb?.monthly_reset_date && rb.monthly_reset_date < currentMonthStart;
+            const currentBalance = needsReset ? (rb?.balance || 0) : Number(rb?.balance || 0);
+            const newBalance = Math.max(0, Math.round((currentBalance - discountedSubtotal) * 100) / 100);
+            const newSpent = Math.round(((needsReset ? 0 : Number(rb?.monthly_spent || 0)) + discountedSubtotal) * 100) / 100;
+            await db.from("reseller_balances").update({
+              balance: newBalance,
+              monthly_spent: newSpent,
+              monthly_reset_date: needsReset ? currentMonthStart : rb.monthly_reset_date,
+              updated_at: new Date().toISOString()
+            }).eq("reseller_id", usedCodeRow.reseller_id);
+            /* Log the deduction */
+            await db.from("reseller_balance_transactions").insert({
+              reseller_id: usedCodeRow.reseller_id,
+              transaction_type: "debit",
+              amount: discountedSubtotal,
+              description: `Order ${orderNumber}`,
+              balance_after: newBalance
+            });
+          } catch (err) {
+            console.error("Reseller balance deduction failed:", err);
+          }
+        }
+      }
       await db.from("order_status_history").insert({ order_id: order.id, status: "order_received", note: "Order received" });
       const trackUrl = `${Deno.env.get("PUBLIC_SITE_URL") || "https://ravecalangi.github.io/area-new"}/track-order.html`;
       const luxuryHtml = renderOrderConfirmationEmail({
@@ -635,7 +746,9 @@ Deno.serve(async (req) => {
         vatRate,
         total,
         deliveryArea: [clean(delivery.barangay, 120), clean(delivery.city, 120), clean(delivery.area, 60)].filter(Boolean).join(", "),
-        trackUrl
+        trackUrl,
+        discountCode,
+        discountAmount
       });
       const emailSent = await sendBrevo({ sender: sender(), to: [{ email: clean(customer.email, 254) }], subject: `AERA — Order Received ${orderNumber}`, htmlContent: luxuryHtml }).catch(function(emailErr) {
         console.error("Order confirmation email failed (order still saved):", emailErr?.message || emailErr);
@@ -669,7 +782,15 @@ Deno.serve(async (req) => {
         htmlContent: adminHtml
       }).catch((err) => console.error("Admin order notification failed:", err?.message || err));
 
-      return json({ orderNumber, trackingToken, orderDate: order.created_at, total, status: "order_received", emailSent }, 201);
+      // Auto-subscribe customer to newsletter if opted in
+      if (body.subscribeToNewsletter === true) {
+        db.from("newsletter_subscribers")
+          .upsert({ email: clean(customer.email, 254).toLowerCase(), status: "subscribed" }, { onConflict: "email" })
+          .then(() => {})
+          .catch((err) => console.error("Auto-subscribe notice:", err));
+      }
+
+      return json({ orderNumber, trackingToken, orderDate: order.created_at, total, discountCode, discountAmount, status: "order_received", emailSent }, 201);
     }
 
     if (action === "track-order") {
@@ -677,7 +798,7 @@ Deno.serve(async (req) => {
       const email = clean(body.email, 254).toLowerCase();
       if (!/^[A-Z0-9-]{10,40}$/i.test(orderNumber)) return json({ error: "Enter a valid Order ID." }, 400);
       if (!email || !emailOk(email)) return json({ error: "Enter your order ID and the email used at checkout." }, 400);
-      const { data: order } = await db.from("orders").select("id,order_number,created_at,status,status_updated_at,items,total,shipping,vat_amount").eq("order_number", orderNumber).eq("customer_email", email).maybeSingle();
+      const { data: order } = await db.from("orders").select("id,order_number,created_at,status,status_updated_at,items,subtotal,total,shipping,vat_amount,discount_code,discount_amount").eq("order_number", orderNumber).eq("customer_email", email).maybeSingle();
       if (!order) return json({ error: "We could not find an order matching that ID and email combination." }, 404);
       const { data: history } = await db.from("order_status_history").select("status,note,created_at").eq("order_id", order.id).order("created_at", { ascending: true });
       return json({ order: { ...order, history: history || [] } });
@@ -743,22 +864,50 @@ Deno.serve(async (req) => {
       const email = clean(body.email, 254).toLowerCase();
       if (!emailOk(email)) return json({ error: "Enter a valid email address." }, 400);
       await db.from("newsletter_subscribers").upsert({ email, status: "subscribed" }, { onConflict: "email" });
+
+      // Fetch active newsletter welcome discount code
+      const { data: welcomeCode } = await db.from("discount_codes")
+        .select("code,value,type")
+        .eq("source", "newsletter")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      // Save which code this subscriber received
+      if (welcomeCode) {
+        await db.from("newsletter_subscribers")
+          .update({ welcome_code: welcomeCode.code })
+          .eq("email", email)
+          .is("welcome_code", null); // only set if not already set (don't overwrite)
+      }
+
+      const discountNote = welcomeCode
+        ? "\n\nHere's a little welcome gift \u2014 use the code below at checkout for " + (welcomeCode.type === "fixed" ? "\u20b1" + welcomeCode.value + " off" : welcomeCode.value + "% off") + " your first order."
+        : "\n\nTake your time, breathe, and stay a little longer.";
+
       const welcomeHtml = renderNewsletterEmail({
-        subject: "Welcome to AERA Circle",
+        subject: "Welcome to AERA Circle" + (welcomeCode ? " \u2014 your welcome gift inside" : ""),
         title: "Welcome to our ritual.",
-        message: "Thank you for joining AERA Circle. We’re glad to have you with us for quiet rituals, new releases, and subscriber-only notes.\n\nTake your time, breathe, and stay a little longer.",
-        ctaLabel: "Explore the Collection",
-        ctaUrl: `${getSiteUrl()}shop.html`
+        message: "Thank you for joining AERA Circle. We're glad to have you with us for quiet rituals, new releases, and subscriber-only notes." + discountNote,
+        ctaLabel: welcomeCode ? "Shop & use your code" : "Explore the Collection",
+        ctaUrl: getSiteUrl() + "shop.html"
       });
+
       sendBrevo({
         sender: sender(),
         to: [{ email }],
-        subject: "Welcome to AERA Circle",
+        subject: "Welcome to AERA Circle" + (welcomeCode ? " \u2014 your welcome gift inside" : ""),
         htmlContent: welcomeHtml
       }).catch((err) => console.error("Welcome email notice:", err));
-      return json({ message: "You’re on the list." });
-    }
 
+      return json({
+        message: "You're on the list.",
+        discountCode: welcomeCode ? welcomeCode.code : null,
+        discountValue: welcomeCode ? welcomeCode.value : null,
+        discountType: welcomeCode ? welcomeCode.type : null
+      });
+    }
     if (action === "contact") {
       const email = clean(body.email, 254).toLowerCase();
       const name = clean(body.name, 120);
@@ -936,11 +1085,63 @@ Deno.serve(async (req) => {
     if (action === "reseller-me") {
       const user = await currentUser(req);
       if (!user) return json({ error: "Unauthorized" }, 401);
-      const { data: profile } = await db.from("profiles").select("id,role,full_name,business_name,contact_number,address,is_active,created_at").eq("id", user.id).maybeSingle();
+      const { data: profile } = await db.from("profiles").select("id,role,full_name,business_name,contact_number,address,is_active,tier,reseller_code,created_at").eq("id", user.id).maybeSingle();
       if (!profile || profile.role !== "reseller" || !profile.is_active) return json({ error: "This reseller account is unavailable." }, 403);
-      const { data: balance } = await db.from("reseller_balances").select("balance,updated_at").eq("reseller_id", user.id).maybeSingle();
+      const { data: balance } = await db.from("reseller_balances").select("balance,monthly_spent,monthly_reset_date,updated_at").eq("reseller_id", user.id).maybeSingle();
+      /* Create balance row if missing (fix for resellers created before the tier system) */
+      if (!balance) {
+        const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+        await db.from("reseller_balances").insert({ reseller_id: user.id, balance: 0, monthly_spent: 0, monthly_reset_date: monthStart });
+      }
       const { data: transactions } = await db.from("reseller_balance_transactions").select("transaction_type,amount,description,balance_after,created_at").eq("reseller_id", user.id).order("created_at", { ascending: false }).limit(20);
-      return json({ profile, email: user.email, balance: balance?.balance || 0, transactions: transactions || [] });
+
+      /* Tier constants */
+      const TIER_QUOTA = { tier1: 6000, tier2: 20000, tier3: 30000 };
+      const TIER_NAMES = { tier1: "AERA Member", tier2: "AERA Partner", tier3: "AERA Stockist" };
+      const tier = profile.tier || null;
+      const monthlyQuota = tier ? TIER_QUOTA[tier] : null;
+      const tierName = tier ? TIER_NAMES[tier] : null;
+
+      /* Days until next 1st of month */
+      const now = new Date();
+      const nextReset = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const daysUntilReset = Math.ceil((nextReset - now) / (1000 * 60 * 60 * 24));
+
+      /* Auto-reset balance back to tier quota every 1st of month */
+      const resetDate = balance?.monthly_reset_date ? new Date(balance.monthly_reset_date) : null;
+      const currentMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+      if (resetDate && resetDate < currentMonthStart) {
+        const resetQuota = monthlyQuota || Number(balance?.balance || 0);
+        await db.from("reseller_balances").update({
+          balance: resetQuota,
+          monthly_spent: 0,
+          monthly_reset_date: currentMonthStart.toISOString().slice(0, 10),
+          updated_at: new Date().toISOString()
+        }).eq("reseller_id", user.id);
+        /* Log the reset as a credit transaction */
+        await db.from("reseller_balance_transactions").insert({
+          reseller_id: user.id,
+          transaction_type: "credit",
+          amount: resetQuota,
+          description: `Monthly quota reset — ${currentMonthStart.toLocaleString("en-PH", { month: "long", year: "numeric" })}`,
+          balance_after: resetQuota
+        });
+        if (balance) { balance.balance = resetQuota; balance.monthly_spent = 0; }
+      }
+
+      const remaining = Number(balance?.balance || 0);
+      const monthlySpent = monthlyQuota ? Math.max(0, monthlyQuota - remaining) : Number(balance?.monthly_spent || 0);
+
+      return json({
+        profile,
+        email: user.email,
+        balance: remaining,
+        monthlySpent,
+        monthlyQuota,
+        tierName,
+        daysUntilReset,
+        transactions: transactions || []
+      });
     }
 
     if (action === "admin-update-order-status") {
@@ -962,7 +1163,7 @@ Deno.serve(async (req) => {
 
     if (action === "admin-list-resellers") {
       await requireAdmin(req);
-      const { data, error } = await db.from("profiles").select("id,full_name,business_name,contact_number,address,is_active,temp_password,created_at,reseller_balances(balance,updated_at)").eq("role", "reseller").order("created_at", { ascending: false });
+      const { data, error } = await db.from("profiles").select("id,full_name,business_name,contact_number,address,is_active,tier,reseller_code,temp_password,created_at,reseller_balances(balance,monthly_spent,monthly_reset_date,updated_at)").eq("role", "reseller").order("created_at", { ascending: false });
       if (error) throw error;
       // Enrich with email from auth.users
       const enriched = await Promise.all((data || []).map(async (r) => {
@@ -1004,9 +1205,23 @@ Deno.serve(async (req) => {
       if (!emailOk(email) || clean(body.fullName, 120).length < 2 || password.length < 12) {
         return json({ error: "Provide a name, valid email, and a password of at least 12 characters." }, 400);
       }
+      const tier = ["tier1", "tier2", "tier3"].includes(body.tier) ? body.tier : null;
+      const TIER_PCT = { tier1: 15, tier2: 20, tier3: 30 };
+
       const { data: created, error: createError } = await db.auth.admin.createUser({ email, password, email_confirm: true });
       if (createError) return json({ error: createError.message }, 400);
       const initialBalance = Math.max(0, Number(body.initialBalance) || 0);
+
+      /* Auto-generate unique reseller code only if tier is set */
+      let resellerCode = null;
+      if (tier) {
+        const nameParts = clean(body.fullName, 120).trim().toUpperCase().split(/\s+/);
+        const initials = nameParts.length >= 2
+          ? nameParts[0].slice(0, 3) + nameParts[nameParts.length - 1].slice(0, 3)
+          : nameParts[0].slice(0, 4);
+        resellerCode = `AERA-${initials}-${crypto.randomUUID().replace(/-/g, "").slice(0, 4).toUpperCase()}`;
+      }
+
       const { error: profileError } = await db.from("profiles").insert({
         id: created.user.id,
         role: "reseller",
@@ -1015,32 +1230,136 @@ Deno.serve(async (req) => {
         contact_number: clean(body.contactNumber, 30),
         address: clean(body.address, 500),
         is_active: body.isActive !== false,
-        temp_password: password
+        temp_password: password,
+        tier,
+        reseller_code: resellerCode
       });
       if (profileError) {
         await db.auth.admin.deleteUser(created.user.id);
         throw profileError;
       }
-      await db.from("reseller_balances").insert({ reseller_id: created.user.id, balance: initialBalance });
-      if (initialBalance) {
-        await db.from("reseller_balance_transactions").insert({ reseller_id: created.user.id, transaction_type: "credit", amount: initialBalance, description: "Initial balance", balance_after: initialBalance });
+
+      /* Insert reseller discount code if tier is set */
+      if (tier) {
+        await db.from("discount_codes").insert({
+          code: resellerCode,
+          type: "percentage",
+          value: TIER_PCT[tier],
+          is_active: true,
+          source: "reseller",
+          reseller_id: created.user.id,
+          once_per_email: false,
+          max_uses: 0,
+          min_order: 0,
+          description: `Reseller code for ${clean(body.fullName, 120)} (${tier})`
+        });
       }
-      return json({ id: created.user.id }, 201);
+
+      const TIER_QUOTA = { tier1: 6000, tier2: 20000, tier3: 30000 };
+
+      /* Balance starts at tier quota — this IS the monthly consumption target */
+      const tierQuota = tier ? TIER_QUOTA[tier] : Math.max(0, Number(body.initialBalance) || 0);
+      const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+
+      await db.from("reseller_balances").insert({
+        reseller_id: created.user.id,
+        balance: tierQuota,
+        monthly_spent: 0,
+        monthly_reset_date: monthStart
+      });
+      if (tierQuota) {
+        await db.from("reseller_balance_transactions").insert({
+          reseller_id: created.user.id,
+          transaction_type: "credit",
+          amount: tierQuota,
+          description: `Monthly quota loaded — ${tier || "custom"} (${new Date().toLocaleString("en-PH", { month: "long", year: "numeric" })})`,
+          balance_after: tierQuota
+        });
+      }
+      return json({ id: created.user.id, resellerCode }, 201);
     }
 
     if (action === "admin-update-reseller") {
       await requireAdmin(req);
       const id = clean(body.resellerId, 80);
+      const tier = ["tier1", "tier2", "tier3"].includes(body.tier) ? body.tier : null;
+      const isActive = body.isActive !== false;
+      const TIER_PCT = { tier1: 15, tier2: 20, tier3: 30 };
       const payload = {
         full_name: clean(body.fullName, 120),
         business_name: clean(body.businessName, 160),
         contact_number: clean(body.contactNumber, 30),
         address: clean(body.address, 500),
-        is_active: body.isActive !== false
+        is_active: isActive,
+        tier
       };
       const { error } = await db.from("profiles").update(payload).eq("id", id).eq("role", "reseller");
       if (error) throw error;
-      return json({ ok: true });
+
+      /* Sync discount code: upsert if tier set, deactivate if no tier or reseller inactive */
+      if (tier && isActive) {
+        /* Check if reseller already has a code */
+        const { data: existingProfile } = await db.from("profiles").select("reseller_code").eq("id", id).maybeSingle();
+        let resellerCode = existingProfile?.reseller_code;
+
+        if (!resellerCode) {
+          /* Generate a new code for existing resellers that don't have one yet */
+          const nameParts = clean(body.fullName, 120).trim().toUpperCase().split(/\s+/);
+          const initials = nameParts.length >= 2
+            ? nameParts[0].slice(0, 3) + nameParts[nameParts.length - 1].slice(0, 3)
+            : nameParts[0].slice(0, 4);
+          resellerCode = `AERA-${initials}-${crypto.randomUUID().replace(/-/g, "").slice(0, 4).toUpperCase()}`;
+          /* Save code to profile */
+          await db.from("profiles").update({ reseller_code: resellerCode }).eq("id", id);
+          /* Insert new discount_codes row */
+          await db.from("discount_codes").insert({
+            code: resellerCode,
+            type: "percentage",
+            value: TIER_PCT[tier],
+            is_active: true,
+            source: "reseller",
+            reseller_id: id,
+            once_per_email: false,
+            max_uses: 0,
+            min_order: 0,
+            description: `Reseller code for ${clean(body.fullName, 120)} (${tier})`
+          });
+        } else {
+          /* Update existing discount code */
+          await db.from("discount_codes")
+            .update({ value: TIER_PCT[tier], is_active: true, description: `Reseller code for ${clean(body.fullName, 120)} (${tier})` })
+            .eq("reseller_id", id)
+            .eq("source", "reseller");
+        }
+        /* Initialize balance to tier quota if zero (existing resellers getting tier assigned) */
+        const TIER_QUOTA_MAP = { tier1: 6000, tier2: 20000, tier3: 30000 };
+        const tierQuota = TIER_QUOTA_MAP[tier];
+        const { data: existingBal } = await db.from("reseller_balances").select("balance,monthly_spent").eq("reseller_id", id).maybeSingle();
+        if (existingBal && Number(existingBal.balance) === 0 && Number(existingBal.monthly_spent || 0) === 0) {
+          const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+          await db.from("reseller_balances").update({
+            balance: tierQuota,
+            monthly_spent: 0,
+            monthly_reset_date: monthStart,
+            updated_at: new Date().toISOString()
+          }).eq("reseller_id", id);
+          await db.from("reseller_balance_transactions").insert({
+            reseller_id: id,
+            transaction_type: "credit",
+            amount: tierQuota,
+            description: `Monthly quota loaded — ${tier} (${new Date().toLocaleString("en-PH", { month: "long", year: "numeric" })})`,
+            balance_after: tierQuota
+          });
+        }
+        return json({ ok: true, resellerCode });
+      } else {
+        /* No tier or inactive — deactivate their discount code */
+        await db.from("discount_codes")
+          .update({ is_active: false })
+          .eq("reseller_id", id)
+          .eq("source", "reseller");
+        return json({ ok: true });
+      }
     }
 
     if (action === "admin-adjust-balance") {
@@ -1125,20 +1444,46 @@ Deno.serve(async (req) => {
       if (subsError) throw subsError;
       if (!subs || !subs.length) return json({ error: "No active subscribers found in database." }, 400);
 
+      // ── SEGMENT FILTERING ──
+      const segment = clean(body.segment || "all", 40);
+      let targetEmails = subs.map(s => s.email).filter(emailOk);
+
+      if (segment === "new_7days") {
+        // Subscribers who joined in the last 7 days
+        const cutoff = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const { data: newSubs } = await db.from("newsletter_subscribers")
+          .select("email").eq("status", "subscribed").gte("created_at", cutoff);
+        const newEmails = new Set((newSubs || []).map(s => s.email));
+        targetEmails = targetEmails.filter(e => newEmails.has(e));
+      } else if (segment === "metro_manila") {
+        // Customers who have placed an order with MM delivery area
+        const { data: mmOrders } = await db.from("orders")
+          .select("customer_email")
+          .or("province.eq.mm,province.ilike.%metro%manila%,city.ilike.%quezon%,city.ilike.%makati%,city.ilike.%manila%,city.ilike.%pasig%,city.ilike.%taguig%,city.ilike.%marikina%");
+        const mmEmails = new Set((mmOrders || []).map(o => o.customer_email?.toLowerCase()).filter(Boolean));
+        targetEmails = targetEmails.filter(e => mmEmails.has(e.toLowerCase()));
+      } else if (segment === "customers") {
+        // Any subscriber who has placed at least one order
+        const { data: orderers } = await db.from("orders").select("customer_email");
+        const ordererEmails = new Set((orderers || []).map(o => o.customer_email?.toLowerCase()).filter(Boolean));
+        targetEmails = targetEmails.filter(e => ordererEmails.has(e.toLowerCase()));
+      }
+      // segment === "all" uses full list (no filter)
+
+      if (!targetEmails.length) return json({ error: `No subscribers found in segment "${segment}".` }, 400);
+
       let sentCount = 0;
-      for (const sub of subs) {
-        if (emailOk(sub.email)) {
-          try {
-            await sendBrevo({
-              sender: sender(),
-              to: [{ email: sub.email }],
-              subject,
-              htmlContent
-            });
-            sentCount++;
-          } catch (e) {
-            console.error(`Failed to send to ${sub.email}:`, e);
-          }
+      for (const email of targetEmails) {
+        try {
+          await sendBrevo({
+            sender: sender(),
+            to: [{ email }],
+            subject,
+            htmlContent
+          });
+          sentCount++;
+        } catch (e) {
+          console.error(`Failed to send to ${email}:`, e);
         }
       }
 
@@ -1160,7 +1505,7 @@ Deno.serve(async (req) => {
         console.error("Log campaign notice:", campaignErr);
       }
 
-      return json({ ok: true, count: sentCount, message: `Newsletter broadcast sent to ${sentCount} subscriber(s).` });
+      return json({ ok: true, count: sentCount, segment, message: `Newsletter broadcast sent to ${sentCount} subscriber(s)${segment !== "all" ? ` in segment "${segment}"` : ""}.` });
     }
 
     if (action === "upload-reseller-doc") {
@@ -1337,6 +1682,167 @@ Deno.serve(async (req) => {
       }).eq("id", id);
       if (error) throw error;
       return json({ ok: true });
+    }
+
+    // ── DISCOUNT CODES ──
+    if (action === "validate-discount-code") {
+      const code = clean(body.code, 60).toUpperCase().replace(/\s/g, "");
+      const email = clean(body.email, 254).toLowerCase();
+      const subtotal = Math.max(0, Number(body.subtotal) || 0);
+      if (!code) return json({ error: "Enter a discount code." }, 400);
+
+      const { data: row } = await db.from("discount_codes")
+        .select("*").eq("code", code).eq("is_active", true).maybeSingle();
+
+      if (!row) return json({ error: "Invalid or expired discount code." }, 400);
+      if (row.expires_at && new Date(row.expires_at) < new Date()) return json({ error: "This discount code has expired." }, 400);
+      if (row.max_uses > 0 && row.used_count >= row.max_uses) return json({ error: "This discount code has reached its usage limit." }, 400);
+      if (row.min_order > 0 && subtotal < row.min_order) return json({ error: `This code requires a minimum order of ₱${Number(row.min_order).toLocaleString("en-PH")}.` }, 400);
+
+      /* Reseller code — skip once_per_email check, allow over-quota */
+      const isResellerCode = row.source === "reseller" && row.reseller_id;
+      if (!isResellerCode && row.once_per_email && email) {
+        const { data: used } = await db.from("discount_code_usage").select("id").eq("code", code).eq("customer_email", email).maybeSingle();
+        if (used) return json({ error: "This discount code has already been used with your email address." }, 400);
+      }
+
+      const discountAmount = row.type === "fixed"
+        ? Math.min(Number(row.value) || 0, subtotal)
+        : Math.round(subtotal * ((Number(row.value) || 0) / 100) * 100) / 100;
+
+      /* For reseller codes, return monthly balance info so checkout can show it */
+      let resellerInfo = null;
+      if (isResellerCode) {
+        const TIER_QUOTA = { tier1: 6000, tier2: 20000, tier3: 30000 };
+        const TIER_NAMES = { tier1: "AERA Member", tier2: "AERA Partner", tier3: "AERA Stockist" };
+        const { data: rProfile } = await db.from("profiles").select("tier,full_name").eq("id", row.reseller_id).maybeSingle();
+        const { data: rBalance } = await db.from("reseller_balances").select("monthly_spent,monthly_reset_date").eq("reseller_id", row.reseller_id).maybeSingle();
+        const monthlyQuota = rProfile?.tier ? TIER_QUOTA[rProfile.tier] : null;
+        const monthlySpent = Number(rBalance?.monthly_spent || 0);
+        const remaining = monthlyQuota !== null ? Math.max(0, monthlyQuota - monthlySpent) : null;
+        const isOverQuota = monthlyQuota !== null && (monthlySpent + subtotal) > monthlyQuota;
+        const tierName = rProfile?.tier ? TIER_NAMES[rProfile.tier] : null;
+        resellerInfo = { monthlyQuota, monthlySpent, remaining, isOverQuota, tierName };
+
+        /* Warn buyer if over-quota but still allow — over-quota is permitted per design */
+        /* No hard block here, just flag it in the response */
+      }
+
+      return json({ valid: true, code: row.code, type: row.type, value: row.value, discountAmount, description: row.description || null, isResellerCode, resellerInfo });
+    }
+
+    if (action === "admin-list-discount-codes") {
+      await requireAdmin(req);
+      const { data, error } = await db.from("discount_codes").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({ codes: data || [] });
+    }
+
+    if (action === "admin-get-discount-usage") {
+      await requireAdmin(req);
+      const code = clean(body.code, 60).toUpperCase();
+      if (!code) return json({ error: "Code is required." }, 400);
+      const { data, error } = await db.from("discount_code_usage")
+        .select("customer_email, order_number, created_at")
+        .eq("code", code)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({ code, usage: data || [] });
+    }
+
+    if (action === "admin-get-discount-received") {
+      await requireAdmin(req);
+      const code = clean(body.code, 60).toUpperCase();
+      if (!code) return json({ error: "Code is required." }, 400);
+      const { data, error } = await db.from("newsletter_subscribers")
+        .select("email, created_at")
+        .eq("welcome_code", code)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return json({ code, received: data || [] });
+    }
+
+    if (action === "admin-save-discount-code") {
+      await requireAdmin(req);
+      const code = clean(body.code, 60).toUpperCase().replace(/\s/g, "");
+      if (!code || !/^[A-Z0-9_-]{3,40}$/.test(code)) return json({ error: "Code must be 3–40 characters (letters, numbers, dash, underscore)." }, 400);
+      const source = ["newsletter", "affiliate", "manual"].includes(body.source) ? body.source : "manual";
+      const isActive = body.isActive !== false;
+      const payload = {
+        code,
+        type: ["percentage", "fixed"].includes(body.type) ? body.type : "percentage",
+        value: Math.max(0, Number(body.value) || 0),
+        min_order: Math.max(0, Number(body.minOrder) || 0),
+        max_uses: Math.max(0, Number(body.maxUses) || 0),
+        expires_at: body.expiresAt || null,
+        is_active: isActive,
+        source,
+        once_per_email: body.oncePerEmail === true,
+        description: clean(body.description, 200)
+      };
+
+      // If creating a NEW active newsletter code, auto-disable all other active newsletter codes
+      const isNew = !body.codeId;
+      if (isNew && isActive && source === "newsletter") {
+        await db.from("discount_codes")
+          .update({ is_active: false })
+          .eq("source", "newsletter")
+          .eq("is_active", true)
+          .neq("code", code);
+      }
+
+      const query = body.codeId
+        ? db.from("discount_codes").update(payload).eq("id", clean(body.codeId, 80))
+        : db.from("discount_codes").insert(payload);
+      const { data, error } = await query.select("*").single();
+      if (error) {
+        if (error.code === "23505") return json({ error: "A code with that name already exists." }, 400);
+        throw error;
+      }
+      return json({ ok: true, code: data, autoDisabledOthers: isNew && isActive && source === "newsletter" });
+    }
+
+    if (action === "admin-delete-discount-code") {
+      await requireAdmin(req);
+      const { error } = await db.from("discount_codes").delete().eq("id", clean(body.codeId, 80));
+      if (error) throw error;
+      return json({ ok: true });
+    }
+
+    if (action === "admin-toggle-discount-code") {
+      await requireAdmin(req);
+      const { data: current } = await db.from("discount_codes").select("is_active").eq("id", clean(body.codeId, 80)).single();
+      const { error } = await db.from("discount_codes").update({ is_active: !current?.is_active }).eq("id", clean(body.codeId, 80));
+      if (error) throw error;
+      return json({ ok: true, is_active: !current?.is_active });
+    }
+
+    if (action === "admin-reset-monthly-spent") {
+      await requireAdmin(req);
+      const id = clean(body.resellerId, 80);
+      if (!id) return json({ error: "Reseller ID is required." }, 400);
+      /* Get tier quota to restore balance to */
+      const TIER_QUOTA = { tier1: 6000, tier2: 20000, tier3: 30000 };
+      const { data: prof } = await db.from("profiles").select("tier").eq("id", id).maybeSingle();
+      const resetAmount = prof?.tier ? TIER_QUOTA[prof.tier] : 0;
+      const currentMonthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10);
+      const { error } = await db.from("reseller_balances").update({
+        balance: resetAmount,
+        monthly_spent: 0,
+        monthly_reset_date: currentMonthStart,
+        updated_at: new Date().toISOString()
+      }).eq("reseller_id", id);
+      if (error) throw error;
+      if (resetAmount) {
+        await db.from("reseller_balance_transactions").insert({
+          reseller_id: id,
+          transaction_type: "credit",
+          amount: resetAmount,
+          description: `Monthly quota reset — ${new Date().toLocaleString("en-PH", { month: "long", year: "numeric" })}`,
+          balance_after: resetAmount
+        });
+      }
+      return json({ ok: true, resetAmount });
     }
 
     return json({ error: "Unknown action." }, 400);
